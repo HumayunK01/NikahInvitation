@@ -245,5 +245,6 @@ export const invitationConfig: InvitationConfig = {
     firstPageLoopVideo: "/assets/firstpage_loop.mp4",
     firstPageOutroVideo: "/assets/firstpage_outro.mp4",
     firstPagePoster: "/assets/firstpage_poster.jpg",
+    audioTrack: "/audio/nasheed.mp3",
   },
 } as const;

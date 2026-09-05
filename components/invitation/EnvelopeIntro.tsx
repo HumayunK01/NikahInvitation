@@ -7,6 +7,7 @@ import { invitationConfig } from "@/lib/invitation-config";
 interface EnvelopeIntroProps {
   onOpenComplete: () => void;
   onCloseComplete?: () => void;
+  onStartOpen?: () => void;
   isClosing?: boolean;
   isMuted?: boolean;
 }
@@ -14,6 +15,7 @@ interface EnvelopeIntroProps {
 export default function EnvelopeIntro({
   onOpenComplete,
   onCloseComplete,
+  onStartOpen,
   isClosing = false,
   isMuted = true,
 }: EnvelopeIntroProps) {
@@ -32,6 +34,9 @@ export default function EnvelopeIntro({
     (e?: React.MouseEvent | React.TouchEvent) => {
       if (e) e.stopPropagation();
       if (playbackState !== "idle") return;
+
+      // Trigger background audio immediately within this trusted user gesture
+      onStartOpen?.();
 
       setPlaybackState("opening");
       setHasClosedOnce(false);

@@ -13,6 +13,7 @@ import RSVPSection from "@/components/invitation/RSVPSection";
 import ClosingSection from "@/components/invitation/ClosingSection";
 import AudioToggle from "@/components/ui/AudioToggle";
 import StationeryBackdrop from "@/components/ui/StationeryBackdrop";
+import LuxuryPreloader from "@/components/ui/LuxuryPreloader";
 import Lenis from "lenis";
 
 const TOTAL_SLIDES = 7;
@@ -22,6 +23,7 @@ interface InvitationShellProps {
 }
 
 export default function InvitationShell({ whatsappNumber }: InvitationShellProps = {}) {
+  const [isPreloaderActive, setIsPreloaderActive] = useState(true);
   const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [isFirstPageOutro, setIsFirstPageOutro] = useState(false);
@@ -30,6 +32,7 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
   const [activeSlide, setActiveSlide] = useState(0);
   const [targetSlide, setTargetSlide] = useState(0);
 
+  const audioRef = useRef<HTMLAudioElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const activeSlideRef = useRef(0);
   const lenisRef = useRef<Lenis | null>(null);
@@ -38,6 +41,41 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
 
   const [isRSVPModalOpen, setIsRSVPModalOpen] = useState(false);
   const isRSVPModalOpenRef = useRef(false);
+
+  // Play background audio with guaranteed unmuting
+  const playAudio = useCallback(() => {
+    setIsAudioMuted(false);
+    if (audioRef.current) {
+      audioRef.current.muted = false;
+      audioRef.current.volume = 1;
+      const playPromise = audioRef.current.play();
+      if (playPromise !== undefined) {
+        playPromise.catch((err) => {
+          console.warn("Audio waiting for user gesture:", err);
+        });
+      }
+    }
+  }, []);
+
+  // Handle manual toggle from top-right AudioToggle button
+  const handleAudioToggle = useCallback((muted: boolean) => {
+    setIsAudioMuted(muted);
+    if (audioRef.current) {
+      if (muted) {
+        audioRef.current.pause();
+        audioRef.current.muted = true;
+      } else {
+        audioRef.current.muted = false;
+        audioRef.current.volume = 1;
+        audioRef.current.play().catch(() => {});
+      }
+    }
+  }, []);
+
+  // When user taps anywhere on the envelope or clicks 'Tap To Open', start audio immediately
+  const handleEnvelopeStartOpen = useCallback(() => {
+    playAudio();
+  }, [playAudio]);
 
   // Synchronize isRSVPModalOpen and lock Lenis scrolling when modal is active
   useEffect(() => {
@@ -87,6 +125,14 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
   // Orchestrated reset: scroll all the way back to top -> first page outro animation -> envelope closing animation
   const handleResetEnvelope = useCallback(() => {
     if (isResettingRef.current || isClosing) return;
+
+    // Immediately stop and reset audio when user resets
+    setIsAudioMuted(true);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current.muted = true;
+    }
 
     setIsResetting(true);
     isResettingRef.current = true;
@@ -458,6 +504,11 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
 
   return (
     <div className="h-[100dvh] max-h-[100dvh] w-full flex items-center justify-center desktop-ambient-bg overflow-hidden select-none">
+      {/* Royal Wedding Luxury Preloader */}
+      {isPreloaderActive && (
+        <LuxuryPreloader onLoadingComplete={() => setIsPreloaderActive(false)} />
+      )}
+
       {/* Floating Replay Envelope Button (top-left, visible after envelope opens) */}
       {isEnvelopeOpen && !isClosing && !isResetting && !isRSVPModalOpen && (
         <button
@@ -484,11 +535,21 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
         </button>
       )}
 
-      {/* Floating Audio Toggle (top-right) */}
-      <AudioToggle
-        isMuted={isAudioMuted}
-        onToggle={(muted) => setIsAudioMuted(muted)}
+      {/* Background Wedding Nasheed Audio */}
+      <audio
+        ref={audioRef}
+        src={invitationConfig.assets.audioTrack || "/audio/nasheed.mp3"}
+        loop
+        preload="auto"
       />
+
+      {/* Floating Audio Toggle (top-right, shown once preloader finishes) */}
+      {!isPreloaderActive && (
+        <AudioToggle
+          isMuted={isAudioMuted}
+          onToggle={handleAudioToggle}
+        />
+      )}
 
       {/* Main Responsive Mobile Frame (edge-to-edge on mobile, luxury centered 9:16 card on desktop) */}
       <main className="relative h-[100dvh] max-h-[100dvh] w-full sm:w-auto sm:aspect-[1080/1920] luxury-card-shadow sm:rounded-2xl overflow-hidden flex flex-col justify-center items-center bg-[#ece7df]">
@@ -689,6 +750,7 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
             <div className="relative h-[100dvh] max-h-[100dvh] w-full sm:w-auto sm:aspect-[1080/1920] luxury-card-shadow sm:rounded-2xl overflow-hidden flex items-center justify-center bg-[#f8f9f3]">
               <EnvelopeIntro
                 isClosing={isClosing}
+                onStartOpen={handleEnvelopeStartOpen}
                 onOpenComplete={() => {
                   setIsClosing(false);
                   setIsEnvelopeOpen(true);
@@ -700,6 +762,15 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
                   setIsEnvelopeOpen(false);
                   setIsResetting(false);
                   isResettingRef.current = false;
+
+                  // Ensure audio is confirmed stopped and muted
+                  setIsAudioMuted(true);
+                  if (audioRef.current) {
+                    audioRef.current.pause();
+                    audioRef.current.currentTime = 0;
+                    audioRef.current.muted = true;
+                  }
+
                   if (scrollAnimRef.current) {
                     cancelAnimationFrame(scrollAnimRef.current);
                     scrollAnimRef.current = null;
