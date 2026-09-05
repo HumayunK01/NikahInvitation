@@ -15,6 +15,7 @@ interface WritingTextProps {
   charSpeed?: number;
   className?: string;
   reducedMotion?: boolean;
+  nowrap?: boolean;
 }
 
 /**
@@ -28,22 +29,37 @@ function WritingText({
   charSpeed = 0.05,
   className = "",
   reducedMotion = false,
+  nowrap = false,
 }: WritingTextProps) {
   if (reducedMotion) {
-    return <span className={className}>{text}</span>;
+    return (
+      <span
+        className={`${
+          nowrap ? "whitespace-nowrap inline-flex justify-center" : "inline-block"
+        } ${className}`}
+      >
+        {text}
+      </span>
+    );
   }
 
   const words = text.split(" ");
   let runningCharCount = 0;
 
   return (
-    <span className={`relative inline-block ${className}`}>
+    <span
+      className={`relative ${
+        nowrap
+          ? "whitespace-nowrap inline-flex justify-center items-center text-center"
+          : "inline-block"
+      } ${className}`}
+    >
       {words.map((word, wordIndex) => {
         const wordStartChar = runningCharCount;
         runningCharCount += word.length + 1; // +1 for space
 
         return (
-          <span key={wordIndex} className="inline-block whitespace-nowrap">
+          <span key={wordIndex} className="inline-flex items-center whitespace-nowrap">
             {Array.from(word).map((char, charIndex) => {
               const globalIndex = wordStartChar + charIndex;
               return (
@@ -109,15 +125,19 @@ export default function HeroSection({
         duration: isOutro ? 0.65 : 0.4,
         ease: "easeInOut",
       }}
-      className="flex flex-col items-center justify-center w-full text-center px-4 sm:px-6 select-none"
+      className="hero-ink flex flex-col items-center justify-center w-full text-center px-4 sm:px-6 select-none"
     >
-      {/* Bride Name - Calligraphy Writing Animation */}
-      <h1 className="font-serif text-[clamp(2.35rem,7.8vw,3.6rem)] sm:text-[2.7rem] leading-tight font-semibold text-[#1e130f] tracking-wide drop-shadow-xs">
+      {/* Bride Name - Calligraphy Writing Animation (Perfectly centered on all devices) */}
+      <h1
+        className="font-orange-avenue text-[clamp(1.45rem,4.8vw,2.35rem)] sm:text-[2.5rem] md:text-[2.85rem] leading-tight font-normal text-[#1e130f] tracking-normal drop-shadow-xs whitespace-nowrap w-full text-center flex justify-center items-center mx-auto"
+        style={{ fontFamily: "var(--font-orange-avenue), 'OrangeAvenue', var(--font-serif), serif" }}
+      >
         <WritingText
           text={couple.bride}
           startDelay={BRIDE_NAME_START}
           charSpeed={0.055}
           reducedMotion={Boolean(shouldReduceMotion)}
+          nowrap
         />
       </h1>
 
@@ -251,13 +271,17 @@ export default function HeroSection({
         </div>
       </div>
 
-      {/* Groom Name - Calligraphy Writing Animation */}
-      <h2 className="font-serif text-[clamp(2.35rem,7.8vw,3.6rem)] sm:text-[2.7rem] leading-tight font-semibold text-[#1e130f] tracking-wide drop-shadow-xs">
+      {/* Groom Name - Calligraphy Writing Animation (Perfectly centered on all devices) */}
+      <h2
+        className="font-orange-avenue text-[clamp(1.45rem,4.8vw,2.35rem)] sm:text-[2.5rem] md:text-[2.85rem] leading-tight font-normal text-[#1e130f] tracking-normal drop-shadow-xs whitespace-nowrap w-full text-center flex justify-center items-center mx-auto"
+        style={{ fontFamily: "var(--font-orange-avenue), 'OrangeAvenue', var(--font-serif), serif" }}
+      >
         <WritingText
           text={couple.groom}
           startDelay={GROOM_NAME_START}
           charSpeed={0.05}
           reducedMotion={Boolean(shouldReduceMotion)}
+          nowrap
         />
       </h2>
 

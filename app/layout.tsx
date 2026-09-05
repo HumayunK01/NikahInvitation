@@ -25,6 +25,12 @@ const arabicFont = localFont({
   display: "swap",
 });
 
+const orangeAvenue = localFont({
+  src: "../public/fonts/OrangeAvenueRegular.otf",
+  variable: "--font-orange-avenue",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://iqra-ashar.wedding"),
   title: `${invitationConfig.couple.bride} & ${invitationConfig.couple.groom} | Wedding Invitation`,
@@ -58,8 +64,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${montserrat.variable} ${arabicFont.variable}`}>
-      <body className="min-h-[100dvh] h-[100dvh] overflow-hidden antialiased bg-[#1a1615] text-[#342621]">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${cormorant.variable} ${montserrat.variable} ${arabicFont.variable} ${orangeAvenue.variable}`}
+    >
+      <body
+        suppressHydrationWarning
+        className="min-h-[100dvh] h-[100dvh] overflow-hidden antialiased bg-[#1a1615] text-[#342621]"
+      >
         {children}
       </body>
     </html>

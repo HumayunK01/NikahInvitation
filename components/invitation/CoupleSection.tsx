@@ -19,7 +19,10 @@ export default function CoupleSection() {
 
         {/* Bride */}
         <div className="my-1.5">
-          <span className="font-serif text-3xl sm:text-4xl text-[#261914] font-normal block leading-tight">
+          <span
+            className="font-orange-avenue text-2xl sm:text-3xl text-[#261914] font-normal block leading-tight whitespace-nowrap"
+            style={{ fontFamily: "'OrangeAvenue', 'OrangeAvenueRegular', var(--font-serif), serif" }}
+          >
             {couple.bride}
           </span>
           {couple.brideParents && (
@@ -35,7 +38,10 @@ export default function CoupleSection() {
 
         {/* Groom */}
         <div className="my-1.5">
-          <span className="font-serif text-3xl sm:text-4xl text-[#261914] font-normal block leading-tight">
+          <span
+            className="font-orange-avenue text-2xl sm:text-3xl text-[#261914] font-normal block leading-tight whitespace-nowrap"
+            style={{ fontFamily: "'OrangeAvenue', 'OrangeAvenueRegular', var(--font-serif), serif" }}
+          >
             {couple.groom}
           </span>
           {couple.groomParents && (

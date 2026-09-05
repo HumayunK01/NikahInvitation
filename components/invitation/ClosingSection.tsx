@@ -3,7 +3,7 @@ import { invitationConfig } from "@/lib/invitation-config";
 import DecorativeDivider from "@/components/ui/DecorativeDivider";
 
 export default function ClosingSection() {
-  const { couple, closing } = invitationConfig;
+  const { couple, closing, weddingDate } = invitationConfig;
 
   return (
     <div className="flex flex-col items-center justify-center w-full h-full text-center px-4">
@@ -12,7 +12,10 @@ export default function ClosingSection() {
           {closing.farewell}
         </p>
 
-        <h3 className="font-serif text-3xl text-[#342621] font-normal tracking-wide">
+        <h3
+          className="font-orange-avenue text-2xl sm:text-3xl text-[#342621] font-normal tracking-wide whitespace-nowrap"
+          style={{ fontFamily: "'OrangeAvenue', 'OrangeAvenueRegular', var(--font-serif), serif" }}
+        >
           {couple.bride} &amp; {couple.groom}
         </h3>
 
@@ -30,7 +33,7 @@ export default function ClosingSection() {
             </span>
           </div>
           <span className="font-sans text-[7px] tracking-[0.3em] uppercase text-[#755f56] mt-1.5">
-            December 2026
+            {weddingDate.month} {weddingDate.year}
           </span>
         </div>
       </div>

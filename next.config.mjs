@@ -2,6 +2,9 @@
 const nextConfig = {
   reactStrictMode: true,
   transpilePackages: ["motion"],
+  images: {
+    qualities: [75, 90],
+  },
 };
 
 export default nextConfig;

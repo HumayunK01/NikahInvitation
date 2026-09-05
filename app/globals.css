@@ -31,6 +31,26 @@
   font-family: 'ArabicCustom', 'DecoType Thuluth', var(--font-arabic), serif !important;
 }
 
+@font-face {
+  font-family: 'OrangeAvenue';
+  src: url('/fonts/OrangeAvenueRegular.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'OrangeAvenueOutline';
+  src: url('/fonts/OrangeAvenueOutlineRegular.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-orange-avenue {
+  font-family: var(--font-orange-avenue), 'OrangeAvenue', var(--font-serif), serif !important;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -114,14 +134,15 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
-/* Mobile High-DPR Crisp Video & Media Rendering */
+/* Mobile High-DPR Crisp Media Rendering.
+   NOTE: intentionally kept lightweight — no `will-change`, no forced GPU layer
+   promotion (translate3d) and no `image-rendering` overrides here. Promoting
+   every image/video to its own compositor layer starves mobile GPUs of texture
+   memory and makes the page-glide scroll janky. Playing videos are promoted by
+   the browser automatically, and the `video` rule below keeps its hint. */
 .crisp-media {
-  -webkit-transform: translate3d(0, 0, 0);
-  transform: translate3d(0, 0, 0);
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  image-rendering: -webkit-optimize-contrast;
-  will-change: opacity, transform;
 }
 
 video {
@@ -129,6 +150,41 @@ video {
   transform: translateZ(0);
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+}
+
+/* ---------- Mobile performance guards (below the `sm` breakpoint) ----------
+   The effects guarded here are the most expensive per-frame operations on
+   phone GPUs: they re-render on every single frame while the card deck glides
+   between pages. Below `sm` the visuals are effectively identical without
+   them; desktop (sm+) keeps the full-fidelity versions. Nothing is removed —
+   only the costly compositing work is skipped on small screens. */
+@media (max-width: 639px) {
+  /* 1. backdrop-filter re-blurs its entire backdrop every frame. The
+        translucent stationery cards look the same over the light artwork
+        without it (their translucent backgrounds remain). */
+  .backdrop-blur-xs,
+  .backdrop-blur-md {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* 2. mix-blend-mode forces extra compositing of the text against the moving
+        artwork every frame; the letterpress text-shadows carry the inked
+        effect on their own. */
+  .letterpress-text,
+  .paper-ink-text,
+  .bismillah-gold,
+  .gold-foil-press {
+    mix-blend-mode: normal !important;
+  }
+
+  /* 3. Animated per-character ink blur (filter transitions) re-rasterizes the
+        text layer each frame. On phones the calligraphy reveal keeps all of
+        its motion, scale and opacity, just without the blur pass. */
+  .hero-ink span {
+    -webkit-filter: none !important;
+    filter: none !important;
+  }
 }
 
 /* Authentic Paper Letterpress & Inked Print Effects */
@@ -163,6 +219,7 @@ video {
   padding: 0.15em 0.45em;
   margin: -0.15em -0.45em;
   overflow: visible;
+  filter: drop-shadow(0px 1px 0.5px rgba(255, 255, 255, 0.85)) drop-shadow(0px -0.5px 0.5px rgba(50, 32, 15, 0.4));
 }
 
 

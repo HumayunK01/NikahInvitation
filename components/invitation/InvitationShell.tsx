@@ -1,21 +1,21 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import Image from "next/image";
 import { motion, AnimatePresence } from "motion/react";
 import { invitationConfig } from "@/lib/invitation-config";
 import EnvelopeIntro from "@/components/invitation/EnvelopeIntro";
 import HeroSection from "@/components/invitation/HeroSection";
 import FormalInvitationSection from "@/components/invitation/FormalInvitationSection";
 import DateSection from "@/components/invitation/DateSection";
-import CoupleSection from "@/components/invitation/CoupleSection";
 import EventsSection from "@/components/invitation/EventsSection";
 import VenueSection from "@/components/invitation/VenueSection";
 import RSVPSection from "@/components/invitation/RSVPSection";
 import ClosingSection from "@/components/invitation/ClosingSection";
 import AudioToggle from "@/components/ui/AudioToggle";
+import StationeryBackdrop from "@/components/ui/StationeryBackdrop";
+import Lenis from "lenis";
 
-const TOTAL_SLIDES = 8;
+const TOTAL_SLIDES = 7;
 
 export default function InvitationShell() {
   const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false);
@@ -28,7 +28,7 @@ export default function InvitationShell() {
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const activeSlideRef = useRef(0);
-  const isAnimatingRef = useRef(false);
+  const lenisRef = useRef<Lenis | null>(null);
 
   const [isVideoIntroEnded, setIsVideoIntroEnded] = useState(false);
   const introVideoRef = useRef<HTMLVideoElement>(null);
@@ -40,60 +40,18 @@ export default function InvitationShell() {
     activeSlideRef.current = activeSlide;
   }, [activeSlide]);
 
-  // Stately, calm 1.1s smooth scroll between slides (or custom rewind duration with completion callback)
-  const smoothScrollTo = useCallback(
-    (targetIndex: number, customDuration?: number, onComplete?: () => void) => {
-      if (!scrollContainerRef.current) return;
-      if (targetIndex < 0 || targetIndex >= TOTAL_SLIDES) return;
-      if (isAnimatingRef.current && !customDuration) return;
+  // Track active slide based on actual scroll position for video playback and animations
+  const handleScroll = useCallback(() => {
+    if (!scrollContainerRef.current) return;
+    const { scrollTop, clientHeight } = scrollContainerRef.current;
+    const currentIndex = Math.round(scrollTop / (clientHeight || 1));
+    if (currentIndex !== activeSlideRef.current) {
+      setActiveSlide(currentIndex);
+      setTargetSlide(currentIndex);
+    }
+  }, []);
 
-      isAnimatingRef.current = true;
-      setTargetSlide(targetIndex);
-
-      // If heading back to slide 0, activate slide 0 immediately so its video plays during reveal
-      if (targetIndex === 0) {
-        setActiveSlide(0);
-      }
-
-      const container = scrollContainerRef.current;
-      const targetY = targetIndex * container.clientHeight;
-      const startY = container.scrollTop;
-      const distance = targetY - startY;
-      const duration = customDuration ?? 1100;
-      const startTime = performance.now();
-
-      // Silky smooth easeInOutCubic curve
-      const easeInOutCubic = (t: number): number => {
-        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      };
-
-      let animationFrameId: number;
-
-      const step = (currentTime: number) => {
-        const elapsed = currentTime - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const eased = easeInOutCubic(progress);
-
-        container.scrollTop = startY + distance * eased;
-
-        if (progress < 1) {
-          animationFrameId = requestAnimationFrame(step);
-        } else {
-          container.scrollTop = targetY;
-          setTimeout(() => {
-            isAnimatingRef.current = false;
-            setActiveSlide(targetIndex);
-            onComplete?.();
-          }, 60);
-        }
-      };
-
-      animationFrameId = requestAnimationFrame(step);
-    },
-    []
-  );
-
-  // Orchestrated reset: scroll back to first page -> first page outro -> envelope closing
+  // Orchestrated reset: scroll back to top -> first page outro -> envelope closing
   const handleResetEnvelope = useCallback(() => {
     if (isResetting || isClosing) return;
 
@@ -119,109 +77,19 @@ export default function InvitationShell() {
       }, 1500);
     };
 
-    if (activeSlideRef.current !== 0) {
-      // Calculate rewind speed: smooth glide back to slide 0
-      const slidesAway = Math.abs(activeSlideRef.current - 0);
-      const rewindDuration = Math.min(800 + slidesAway * 70, 1100);
-
-      smoothScrollTo(0, rewindDuration, () => {
+    if (scrollContainerRef.current && scrollContainerRef.current.scrollTop > 10) {
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { duration: 0.65 });
+      } else {
+        scrollContainerRef.current.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      setTimeout(() => {
         triggerOutroAndClose();
-      });
+      }, 650);
     } else {
       triggerOutroAndClose();
     }
-  }, [isResetting, isClosing, smoothScrollTo]);
-
-  const goNext = useCallback(() => {
-    smoothScrollTo(activeSlideRef.current + 1);
-  }, [smoothScrollTo]);
-
-  const goPrev = useCallback(() => {
-    smoothScrollTo(activeSlideRef.current - 1);
-  }, [smoothScrollTo]);
-
-  // Controlled wheel scrolling (strictly one page per wheel gesture)
-  useEffect(() => {
-    if (!isEnvelopeOpen || isClosing || isResetting || !scrollContainerRef.current) return;
-
-    const handleWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      if (isAnimatingRef.current) return;
-
-      if (Math.abs(e.deltaY) > 18) {
-        if (e.deltaY > 0) {
-          goNext();
-        } else {
-          goPrev();
-        }
-      }
-    };
-
-    const container = scrollContainerRef.current;
-    container.addEventListener("wheel", handleWheel, { passive: false });
-    return () => container.removeEventListener("wheel", handleWheel);
-  }, [isEnvelopeOpen, goNext, goPrev]);
-
-  // Controlled touch swipe on mobile (strictly one page per swipe gesture)
-  useEffect(() => {
-    if (!isEnvelopeOpen || isClosing || isResetting || !scrollContainerRef.current) return;
-
-    let touchStartY = 0;
-    let touchStartX = 0;
-
-    const handleTouchStart = (e: TouchEvent) => {
-      touchStartY = e.touches[0].clientY;
-      touchStartX = e.touches[0].clientX;
-    };
-
-    const handleTouchMove = (e: TouchEvent) => {
-      const deltaY = Math.abs(e.touches[0].clientY - touchStartY);
-      const deltaX = Math.abs(e.touches[0].clientX - touchStartX);
-      if (deltaY > deltaX) {
-        // Prevent uncontrolled browser overscroll
-        e.preventDefault();
-      }
-    };
-
-    const handleTouchEnd = (e: TouchEvent) => {
-      if (isAnimatingRef.current) return;
-      const deltaY = touchStartY - e.changedTouches[0].clientY;
-
-      if (Math.abs(deltaY) > 35) {
-        if (deltaY > 0) {
-          goNext();
-        } else {
-          goPrev();
-        }
-      }
-    };
-
-    const container = scrollContainerRef.current;
-    container.addEventListener("touchstart", handleTouchStart, { passive: true });
-    container.addEventListener("touchmove", handleTouchMove, { passive: false });
-    container.addEventListener("touchend", handleTouchEnd, { passive: true });
-
-    return () => {
-      container.removeEventListener("touchstart", handleTouchStart);
-      container.removeEventListener("touchmove", handleTouchMove);
-      container.removeEventListener("touchend", handleTouchEnd);
-    };
-  }, [isEnvelopeOpen, goNext, goPrev]);
-
-  // Window resize handler: keeps active slide centered
-  useEffect(() => {
-    if (!isEnvelopeOpen || isClosing || isResetting) return;
-
-    const handleResize = () => {
-      if (scrollContainerRef.current) {
-        scrollContainerRef.current.scrollTop =
-          activeSlideRef.current * scrollContainerRef.current.clientHeight;
-      }
-    };
-
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [isEnvelopeOpen]);
+  }, [isResetting, isClosing]);
 
   // Manage first page background video playback
   useEffect(() => {
@@ -264,25 +132,218 @@ export default function InvitationShell() {
     }
   };
 
-  // Keyboard navigation handler
+  // Initialize Lenis smooth scrolling on the invitation scroll container
+  // syncTouch: false ensures mobile devices use native GPU/hardware compositor for touch (0% GPU/CPU overhead)
+  useEffect(() => {
+    if (!isEnvelopeOpen || isClosing || isResetting || !scrollContainerRef.current) return;
+    const container = scrollContainerRef.current;
+
+    const lenis = new Lenis({
+      wrapper: container,
+      content: container,
+      eventsTarget: container,
+      duration: 1.0,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: "vertical",
+      gestureOrientation: "vertical",
+      smoothWheel: true,
+      syncTouch: false, // Mobile GPU friendly: delegates touch momentum directly to native compositor thread
+      touchMultiplier: 1,
+      wheelMultiplier: 1,
+      infinite: false,
+    });
+
+    lenisRef.current = lenis;
+
+    // Track active slide in sync with Lenis frame updates
+    const onLenisScroll = ({ scroll }: { scroll: number }) => {
+      const clientHeight = container.clientHeight || 1;
+      const currentIndex = Math.round(scroll / clientHeight);
+      if (currentIndex !== activeSlideRef.current) {
+        setActiveSlide(currentIndex);
+        setTargetSlide(currentIndex);
+      }
+    };
+
+    lenis.on("scroll", onLenisScroll);
+
+    let rafId: number;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, [isEnvelopeOpen, isClosing, isResetting]);
+
+  // Controlled transition between Page 1 and Page 2; normal smooth scroll from Page 2 onwards
+  useEffect(() => {
+    if (!isEnvelopeOpen || isClosing || isResetting || !scrollContainerRef.current) return;
+    const container = scrollContainerRef.current;
+
+    let touchStartY = 0;
+    let touchStartScrollTop = 0;
+    let isTransitioning = false;
+
+    const scrollToPosition = (top: number) => {
+      isTransitioning = true;
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(top, {
+          duration: 0.85,
+          lock: true,
+          onComplete: () => {
+            isTransitioning = false;
+          },
+        });
+      } else {
+        container.scrollTo({ top, behavior: "smooth" });
+        setTimeout(() => {
+          isTransitioning = false;
+        }, 850);
+      }
+    };
+
+    const handleWheel = (e: WheelEvent) => {
+      if (isTransitioning) {
+        e.preventDefault();
+        return;
+      }
+
+      const clientHeight = container.clientHeight;
+      const currentScroll = container.scrollTop;
+
+      // On Page 1: any scroll down smoothly locks to Page 2 (clientHeight)
+      if (currentScroll < 30 && e.deltaY > 5) {
+        e.preventDefault();
+        scrollToPosition(clientHeight);
+        return;
+      }
+
+      // On Page 2 near top: scrolling up returns smoothly to Page 1
+      if (currentScroll <= clientHeight + 10 && currentScroll > 20 && e.deltaY < -10) {
+        e.preventDefault();
+        scrollToPosition(0);
+        return;
+      }
+
+      // From Page 2 onwards: Lenis handles smooth continuous scrolling
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      touchStartY = e.touches[0].clientY;
+      touchStartScrollTop = container.scrollTop;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (isTransitioning) {
+        e.preventDefault();
+        return;
+      }
+
+      const clientHeight = container.clientHeight;
+
+      // If gesture started on Page 1: prevent native dragging so it cannot overshoot past Page 2
+      if (touchStartScrollTop < 30) {
+        e.preventDefault();
+        return;
+      }
+
+      // If on Page 2 and dragging down towards Page 1: prevent pull-down bounce
+      if (touchStartScrollTop <= clientHeight + 10 && e.touches[0].clientY > touchStartY) {
+        e.preventDefault();
+        return;
+      }
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      if (isTransitioning) return;
+      const deltaY = touchStartY - e.changedTouches[0].clientY;
+      const clientHeight = container.clientHeight;
+
+      // If gesture started on Page 1:
+      if (touchStartScrollTop < 30) {
+        if (deltaY > 30) {
+          // Swiped up: smoothly land exactly on Page 2 (clientHeight) without overshooting
+          scrollToPosition(clientHeight);
+        } else {
+          // Weak swipe: stay on Page 1
+          scrollToPosition(0);
+        }
+        return;
+      }
+
+      // If on Page 2 near the top and swiped down: return smoothly to Page 1
+      if (touchStartScrollTop <= clientHeight + 20 && deltaY < -30) {
+        scrollToPosition(0);
+        return;
+      }
+
+      // From Page 2 onwards: standard free continuous scrolling
+    };
+
+    container.addEventListener("wheel", handleWheel, { passive: false });
+    container.addEventListener("touchstart", handleTouchStart, { passive: true });
+    container.addEventListener("touchmove", handleTouchMove, { passive: false });
+    container.addEventListener("touchend", handleTouchEnd, { passive: true });
+
+    return () => {
+      container.removeEventListener("wheel", handleWheel);
+      container.removeEventListener("touchstart", handleTouchStart);
+      container.removeEventListener("touchmove", handleTouchMove);
+      container.removeEventListener("touchend", handleTouchEnd);
+    };
+  }, [isEnvelopeOpen, isClosing, isResetting]);
+
+  // Keyboard navigation handler: full page between 1 and 2, smooth scrolling onwards
   useEffect(() => {
     if (!isEnvelopeOpen || isClosing || isResetting) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (isAnimatingRef.current) return;
+      if (!scrollContainerRef.current) return;
+      const clientHeight = scrollContainerRef.current.clientHeight;
+      const currentScroll = scrollContainerRef.current.scrollTop;
 
       if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") {
         e.preventDefault();
-        goNext();
+        if (currentScroll < 30) {
+          if (lenisRef.current) {
+            lenisRef.current.scrollTo(clientHeight, { duration: 0.85 });
+          } else {
+            scrollContainerRef.current.scrollTo({ top: clientHeight, behavior: "smooth" });
+          }
+        } else {
+          if (lenisRef.current) {
+            lenisRef.current.scrollTo(currentScroll + 320, { duration: 0.5 });
+          } else {
+            scrollContainerRef.current.scrollBy({ top: 320, behavior: "smooth" });
+          }
+        }
       } else if (e.key === "ArrowUp" || e.key === "PageUp") {
         e.preventDefault();
-        goPrev();
+        if (currentScroll <= clientHeight + 30 && currentScroll > 20) {
+          if (lenisRef.current) {
+            lenisRef.current.scrollTo(0, { duration: 0.85 });
+          } else {
+            scrollContainerRef.current.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        } else {
+          if (lenisRef.current) {
+            lenisRef.current.scrollTo(Math.max(0, currentScroll - 320), { duration: 0.5 });
+          } else {
+            scrollContainerRef.current.scrollBy({ top: -320, behavior: "smooth" });
+          }
+        }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isEnvelopeOpen, goNext, goPrev]);
+  }, [isEnvelopeOpen, isClosing, isResetting]);
 
   return (
     <div className="h-[100dvh] max-h-[100dvh] w-full flex items-center justify-center desktop-ambient-bg overflow-hidden select-none">
@@ -327,12 +388,14 @@ export default function InvitationShell() {
           }`}
           aria-hidden={!isEnvelopeOpen}
         >
-          {/* Controlled Continuous Smooth Scrolling Container */}
+          {/* Natural Smooth Scrolling Container */}
           <div
             ref={scrollContainerRef}
-            className="relative w-full h-full overflow-y-auto no-scrollbar"
+            onScroll={handleScroll}
+            className="relative w-full h-full overflow-y-auto no-scrollbar [overscroll-behavior:contain]"
+            style={{ WebkitOverflowScrolling: "touch" }}
           >
-            {/* Slide 0: First Page (Hero with Custom Animated Floral Video Background) */}
+            {/* Slide 0: First Page (Hero with Custom Animated Floral Video Background - Pinned so Slide 1 slides on top of it) */}
             <section
               data-slide-index="0"
               className="sticky top-0 z-0 w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
@@ -414,143 +477,67 @@ export default function InvitationShell() {
               </div>
             </section>
 
-            {/* Slide 1: Formal Invitation Card (Glides smoothly on top of Slide 0) */}
+            {/* Slide 1: Formal Invitation Card (Second Page with background.png - Glides ON TOP of Slide 0) */}
             <section
               data-slide-index="1"
-              className="sticky top-0 z-10 w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
+              className="relative z-10 w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
             >
-              <div className="absolute inset-0 pointer-events-none z-0">
-                <Image
-                  src={invitationConfig.assets.invitationBackground}
-                  alt="Invitation Card Stationery"
-                  fill
-                  priority
-                  quality={100}
-                  sizes="100vw"
-                  className="object-cover crisp-media"
-                />
-              </div>
+              <StationeryBackdrop src="/assets/background.png" priority />
               <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-10 pb-10 px-4 sm:px-6">
-                <FormalInvitationSection isActive={targetSlide === 1 || activeSlide === 1} />
+                <FormalInvitationSection isActive={targetSlide >= 1 || activeSlide >= 1} />
               </div>
             </section>
 
-            {/* Slide 2: Date & Countdown (Glides smoothly on top of Slide 1) */}
+            {/* Slide 2: Date Section (Save the Date) - only uses required height */}
             <section
               data-slide-index="2"
-              className="sticky top-0 z-20 w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
+              className="relative w-full shrink-0 overflow-hidden flex flex-col justify-center items-center py-12 sm:py-16"
             >
-              <div className="absolute inset-0 pointer-events-none z-0">
-                <Image
-                  src={invitationConfig.assets.invitationBackground}
-                  alt="Invitation Card Stationery"
-                  fill
-                  priority
-                  quality={100}
-                  sizes="100vw"
-                  className="object-cover crisp-media"
-                />
-              </div>
-              <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-14 pb-14 px-6">
-                <DateSection />
+              <StationeryBackdrop src="/assets/page.png" priority />
+              <div className="relative z-10 w-full flex flex-col justify-center items-center px-4 sm:px-6">
+                <DateSection isActive={targetSlide >= 2 || activeSlide >= 2} />
               </div>
             </section>
 
-            {/* Slide 3: Couple Section */}
+            {/* Slide 3: Events Section (with page.png) */}
             <section
               data-slide-index="3"
-              className="sticky top-0 z-30 w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
+              className="relative w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
             >
-              <div className="absolute inset-0 pointer-events-none z-0">
-                <Image
-                  src={invitationConfig.assets.invitationBackground}
-                  alt="Invitation Card Stationery"
-                  fill
-                  quality={100}
-                  sizes="100vw"
-                  className="object-cover crisp-media"
-                />
-              </div>
-              <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-14 pb-14 px-6">
-                <CoupleSection />
-              </div>
-            </section>
-
-            {/* Slide 4: Events Section */}
-            <section
-              data-slide-index="4"
-              className="sticky top-0 z-40 w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
-            >
-              <div className="absolute inset-0 pointer-events-none z-0">
-                <Image
-                  src={invitationConfig.assets.invitationBackground}
-                  alt="Invitation Card Stationery"
-                  fill
-                  quality={100}
-                  sizes="100vw"
-                  className="object-cover crisp-media"
-                />
-              </div>
+              <StationeryBackdrop src="/assets/page.png" />
               <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-14 pb-14 px-6">
                 <EventsSection />
               </div>
             </section>
 
-            {/* Slide 5: Venue Section */}
+            {/* Slide 4: Venue Section (with page.png) */}
             <section
-              data-slide-index="5"
-              className="sticky top-0 z-50 w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
+              data-slide-index="4"
+              className="relative w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
             >
-              <div className="absolute inset-0 pointer-events-none z-0">
-                <Image
-                  src={invitationConfig.assets.invitationBackground}
-                  alt="Invitation Card Stationery"
-                  fill
-                  quality={100}
-                  sizes="100vw"
-                  className="object-cover crisp-media"
-                />
-              </div>
+              <StationeryBackdrop src="/assets/page.png" />
               <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-14 pb-14 px-6">
                 <VenueSection />
               </div>
             </section>
 
-            {/* Slide 6: RSVP Section */}
+            {/* Slide 5: RSVP Section (with page.png) */}
             <section
-              data-slide-index="6"
-              className="sticky top-0 z-[60] w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
+              data-slide-index="5"
+              className="relative w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
             >
-              <div className="absolute inset-0 pointer-events-none z-0">
-                <Image
-                  src={invitationConfig.assets.invitationBackground}
-                  alt="Invitation Card Stationery"
-                  fill
-                  quality={100}
-                  sizes="100vw"
-                  className="object-cover crisp-media"
-                />
-              </div>
+              <StationeryBackdrop src="/assets/page.png" />
               <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-14 pb-14 px-6">
                 <RSVPSection />
               </div>
             </section>
 
-            {/* Slide 7: Closing Section */}
+            {/* Slide 6: Closing Section (with page.png) */}
             <section
-              data-slide-index="7"
-              className="sticky top-0 z-[70] w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
+              data-slide-index="6"
+              className="relative w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
             >
-              <div className="absolute inset-0 pointer-events-none z-0">
-                <Image
-                  src={invitationConfig.assets.invitationBackground}
-                  alt="Invitation Card Stationery"
-                  fill
-                  quality={100}
-                  sizes="100vw"
-                  className="object-cover crisp-media"
-                />
-              </div>
+              <StationeryBackdrop src="/assets/page.png" />
               <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-14 pb-14 px-6">
                 <ClosingSection />
               </div>
@@ -602,6 +589,9 @@ export default function InvitationShell() {
                   if (outroVideoRef.current) {
                     outroVideoRef.current.currentTime = 0;
                     outroVideoRef.current.pause();
+                  }
+                  if (lenisRef.current) {
+                    lenisRef.current.scrollTo(0, { immediate: true });
                   }
                   if (scrollContainerRef.current) {
                     scrollContainerRef.current.scrollTop = 0;

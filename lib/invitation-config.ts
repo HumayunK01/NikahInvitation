@@ -75,6 +75,7 @@ export interface InvitationConfig {
     envelopePoster: string;
     envelopeClosePoster?: string;
     invitationBackground: string;
+    pageBackground?: string;
     firstPageBackgroundVideo?: string;
     firstPageIntroVideo?: string;
     firstPageLoopVideo?: string;
@@ -89,17 +90,17 @@ export const invitationConfig: InvitationConfig = {
     bride: "Iqra Shaikh",
     brideParents: "D/o. Late Mr. Asad Shaikh",
     groom: "Ashar Mirza Beg",
-    groomParents: "Son of Mr. Mirza Abdullah Beg Abdiha",
+    groomParents: "Son of Mr. Mirza Abdullah Beg",
     monogram: "I & A",
     shortStory:
       "Two paths converged on a beautiful journey of shared dreams, boundless laughter, and a love blessed by our families. With full hearts, we step forward together into our forever.",
   },
 
   weddingDate: {
-    iso: "2026-12-12T17:00:00",
-    dayName: "Saturday",
-    day: "12",
-    month: "December",
+    iso: "2026-11-09T17:00:00",
+    dayName: "Monday",
+    day: "09",
+    month: "November",
     year: "2026",
     displayTime: "Five o'clock in the evening",
   },
@@ -217,7 +218,8 @@ export const invitationConfig: InvitationConfig = {
     envelopeCloseVideo: "/assets/envelope_close.mp4",
     envelopePoster: "/assets/envelope.webp",
     envelopeClosePoster: "/assets/envelope_close_first.jpg",
-    invitationBackground: "/assets/background.webp",
+    invitationBackground: "/assets/background.png",
+    pageBackground: "/assets/page.png",
     firstPageBackgroundVideo: "/assets/firstpage_bg.mp4",
     firstPageIntroVideo: "/assets/firstpage_intro.mp4",
     firstPageLoopVideo: "/assets/firstpage_loop.mp4",

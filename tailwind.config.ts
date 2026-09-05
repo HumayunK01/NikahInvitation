@@ -38,6 +38,7 @@ const config: Config = {
         serif: ["var(--font-serif)", "Cormorant Garamond", "Georgia", "serif"],
         sans: ["var(--font-sans)", "Montserrat", "sans-serif"],
         arabic: ["ArabicCustom", "DecoType Thuluth", "var(--font-arabic)", "serif"],
+        orangeAvenue: ["var(--font-orange-avenue)", "OrangeAvenue", "var(--font-serif)", "serif"],
       },
     },
   },

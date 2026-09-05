@@ -1,49 +1,31 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import { invitationConfig } from "@/lib/invitation-config";
-import DecorativeDivider from "@/components/ui/DecorativeDivider";
 
-interface TimeLeft {
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-  isExpired: boolean;
+interface DateSectionProps {
+  isActive?: boolean;
 }
 
-export default function DateSection() {
+export default function DateSection({ isActive = false }: DateSectionProps) {
   const { weddingDate } = invitationConfig;
-  const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
+  const [hasTriggered, setHasTriggered] = useState(false);
 
   useEffect(() => {
-    const targetDate = new Date(invitationConfig.weddingDate.iso).getTime();
+    if (isActive || isInView) {
+      setHasTriggered(true);
+    }
+  }, [isActive, isInView]);
 
-    const calculateTime = () => {
-      const now = new Date().getTime();
-      const difference = targetDate - now;
-
-      if (difference <= 0) {
-        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true });
-        return;
-      }
-
-      const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
-
-      setTimeLeft({ days, hours, minutes, seconds, isExpired: false });
-    };
-
-    calculateTime();
-    const timer = setInterval(calculateTime, 1000);
-    return () => clearInterval(timer);
-  }, []);
+  const isRevealed = Boolean(shouldReduceMotion || hasTriggered || isActive || isInView);
 
   // Google Calendar "Add to Calendar" link
-  const startTime = "20261212T170000Z";
-  const endTime = "20261212T230000Z";
+  const startTime = "20261109T170000Z";
+  const endTime = "20261109T230000Z";
   const calendarTitle = encodeURIComponent(
     `Wedding of ${invitationConfig.couple.bride} & ${invitationConfig.couple.groom}`
   );
@@ -56,90 +38,118 @@ export default function DateSection() {
   const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${calendarTitle}&dates=${startTime}/${endTime}&details=${calendarDetails}&location=${calendarLocation}`;
 
   return (
-    <div className="flex flex-col items-center justify-center w-full h-full text-center px-4">
-      <div className="relative py-5 px-4 rounded-xl border border-[#b59560]/30 bg-[#faf8f5]/65 backdrop-blur-xs shadow-xs w-full max-w-[300px] mx-auto">
-        <span className="font-sans text-[9px] tracking-[0.3em] uppercase text-[#8c6f3d] font-semibold block mb-1">
-          Save The Date
-        </span>
+    <div
+      ref={sectionRef}
+      className="flex flex-col items-center justify-center w-full text-center px-4 select-none"
+    >
+      {/* Container with no card background or border, sitting naturally on stationery paper */}
+      <div className="flex flex-col items-center justify-center w-full max-w-[360px] sm:max-w-[420px] mx-auto">
+        {/* 1. Save The Date - Styled with same font & weight as Bride & Groom names, and sacred gold tone matching Bismillah */}
+        <motion.h2
+          initial={{ opacity: 0, y: 18 }}
+          animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+          transition={{ duration: 0.75, delay: 0.08, ease: [0.25, 0.1, 0.25, 1] }}
+          className="font-serif text-[clamp(2.35rem,7.8vw,3.6rem)] sm:text-[2.7rem] leading-tight font-semibold bismillah-gold tracking-wide"
+        >
+          Save the Date
+        </motion.h2>
 
-        {/* Date Numerals */}
-        <div className="my-2 flex flex-col items-center justify-center">
-          <span className="font-serif text-5xl leading-none text-[#342621] font-light tracking-tight">
+        {/* 2. Delicate Gold Star Hairline Divider */}
+        <motion.div
+          initial={{ opacity: 0, scaleX: 0 }}
+          animate={isRevealed ? { opacity: 1, scaleX: 1 } : { opacity: 0, scaleX: 0 }}
+          transition={{ duration: 0.7, delay: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
+          className="flex items-center justify-center gap-2 my-4 sm:my-5 w-32 sm:w-36 origin-center"
+        >
+          <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#b59560]/60" />
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            className="text-[#9c7c44]"
+          >
+            <path
+              d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"
+              fill="currentColor"
+            />
+          </svg>
+          <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#b59560]/60" />
+        </motion.div>
+
+        {/* 3. Large Date Numerals, Month & Year (Styled with authentic paper-ink & letterpress effect) */}
+        <div className="my-2 sm:my-3 flex flex-col items-center justify-center">
+          {/* Day Numeral */}
+          <motion.span
+            initial={{ opacity: 0, y: 20, scale: 0.92 }}
+            animate={isRevealed ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 20, scale: 0.92 }}
+            transition={{ duration: 0.8, delay: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+            className="font-serif text-[clamp(3.8rem,12vw,5.2rem)] leading-none text-[#231510] font-light tracking-tight letterpress-text"
+          >
             {weddingDate.day}
-          </span>
-          <span className="font-serif text-lg tracking-[0.22em] text-[#342621] uppercase mt-1 font-normal">
+          </motion.span>
+
+          {/* Month */}
+          <motion.span
+            initial={{ opacity: 0, y: 12 }}
+            animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.7, delay: 0.55, ease: [0.25, 0.1, 0.25, 1] }}
+            className="font-serif text-[clamp(1.4rem,4.8vw,2.1rem)] tracking-[0.28em] text-[#36241c] uppercase mt-2 font-normal paper-ink-text"
+          >
             {weddingDate.month}
-          </span>
-          <span className="font-sans text-[10px] tracking-[0.25em] text-[#8c6f3d] mt-0.5 font-light">
+          </motion.span>
+
+          {/* Year */}
+          <motion.span
+            initial={{ opacity: 0, y: 10 }}
+            animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+            transition={{ duration: 0.65, delay: 0.68, ease: [0.25, 0.1, 0.25, 1] }}
+            className="font-sans text-[clamp(0.9rem,2.8vw,1.15rem)] tracking-[0.35em] text-[#7a5e30] uppercase font-light mt-1.5 paper-ink-text"
+          >
             {weddingDate.year}
-          </span>
+          </motion.span>
         </div>
 
-        <div className="flex items-center justify-center gap-2 text-[11px] font-serif italic text-[#755f56] my-1">
-          <span>{weddingDate.dayName}</span>
-          <span>•</span>
-          <span>{weddingDate.displayTime}</span>
-        </div>
-
-        <DecorativeDivider variant="diamond" className="my-2.5" />
-
-        {/* Live Countdown */}
-        <div className="my-2">
-          <span className="font-sans text-[8px] uppercase tracking-[0.22em] text-[#8c6f3d] block mb-1.5 font-medium">
-            Counting Down The Moments
-          </span>
-
-          <div className="grid grid-cols-4 gap-1.5">
-            {[
-              { label: "Days", value: timeLeft ? timeLeft.days : "--" },
-              { label: "Hours", value: timeLeft ? timeLeft.hours : "--" },
-              { label: "Mins", value: timeLeft ? timeLeft.minutes : "--" },
-              { label: "Secs", value: timeLeft ? timeLeft.seconds : "--" },
-            ].map((item, idx) => (
-              <div
-                key={idx}
-                className="flex flex-col items-center justify-center py-2 px-0.5 rounded-lg bg-[#faf8f5]/80 border border-[#b59560]/20 shadow-2xs"
-              >
-                <span className="font-serif text-lg text-[#342621] font-light leading-none">
-                  {typeof item.value === "number"
-                    ? String(item.value).padStart(2, "0")
-                    : item.value}
-                </span>
-                <span className="font-sans text-[7px] uppercase tracking-[0.16em] text-[#8c6f3d] mt-1 font-medium">
-                  {item.label}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-3 pt-2.5 border-t border-[#b59560]/20">
+        {/* 4. Luxury Embedded Letterpress "Add to Calendar" Button */}
+        <motion.div
+          initial={{ opacity: 0, y: 18, scale: 0.95 }}
+          animate={isRevealed ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 18, scale: 0.95 }}
+          transition={{ duration: 0.75, delay: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
+          className="mt-7 mb-6 sm:mt-9 sm:mb-8 flex justify-center w-full"
+        >
           <a
             href={gcalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[10px] font-sans tracking-[0.12em] uppercase text-[#4e3a33] hover:text-[#26201e] border border-[#b59560]/40 hover:border-[#b59560]/80 bg-[#ffffff]/70 hover:bg-[#ffffff] transition-all duration-300 shadow-xs"
+            className="group relative inline-flex items-center justify-center gap-2.5 px-6 py-2.5 sm:px-7 sm:py-3 rounded-full text-[11px] sm:text-xs font-sans tracking-[0.22em] uppercase font-medium text-[#2a1d17] hover:text-[#110905] bg-[#2a1d17]/[0.035] hover:bg-[#2a1d17]/[0.065] border-[1.5px] border-[#b59560] hover:border-[#c8a568] shadow-[0_0_8px_rgba(181,149,96,0.25),inset_0_1.5px_3px_rgba(42,29,23,0.14),inset_0_-1px_1.5px_rgba(255,255,255,0.8),0_1px_1.5px_rgba(255,255,255,0.9)] hover:shadow-[0_0_16px_rgba(181,149,96,0.4),inset_0_1px_2px_rgba(42,29,23,0.1),0_1px_1.5px_rgba(255,255,255,0.95)] transition-all duration-300 active:scale-[0.98]"
           >
+            {/* Inner concentric gold hairline border */}
+            <span
+              aria-hidden="true"
+              className="absolute inset-[3px] rounded-full border border-[#b59560]/50 pointer-events-none group-hover:border-[#b59560]/85 transition-colors duration-300"
+            />
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              width="11"
-              height="11"
+              width="14"
+              height="14"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.5"
+              strokeWidth="1.6"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="text-[#b59560]"
+              className="text-[#9c7c44] group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.7)]"
             >
               <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
               <line x1="16" x2="16" y1="2" y2="6" />
               <line x1="8" x2="8" y1="2" y2="6" />
               <line x1="3" x2="21" y1="10" y2="10" />
+              <path d="M12 14v4" />
+              <path d="M10 16h4" />
             </svg>
-            Add to Calendar
+            <span className="paper-ink-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]">Add to Calendar</span>
           </a>
-        </div>
+        </motion.div>
       </div>
     </div>
   );
