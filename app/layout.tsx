@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Montserrat } from "next/font/google";
+import { Cormorant_Garamond, Montserrat, Noto_Nastaliq_Urdu } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { invitationConfig } from "@/lib/invitation-config";
@@ -28,6 +28,13 @@ const arabicFont = localFont({
 const orangeAvenue = localFont({
   src: "../public/fonts/OrangeAvenueRegular.otf",
   variable: "--font-orange-avenue",
+  display: "swap",
+});
+
+const notoNastaliqUrdu = Noto_Nastaliq_Urdu({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-urdu",
   display: "swap",
 });
 
@@ -67,7 +74,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${cormorant.variable} ${montserrat.variable} ${arabicFont.variable} ${orangeAvenue.variable}`}
+      className={`${cormorant.variable} ${montserrat.variable} ${arabicFont.variable} ${orangeAvenue.variable} ${notoNastaliqUrdu.variable}`}
     >
       <body
         suppressHydrationWarning

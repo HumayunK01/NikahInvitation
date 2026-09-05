@@ -2,6 +2,8 @@
 
 import React from "react";
 import { invitationConfig } from "@/lib/invitation-config";
+import { useLanguage } from "@/lib/language-context";
+import { translations } from "@/lib/translations";
 
 interface DateSectionProps {
   isActive?: boolean;
@@ -11,7 +13,10 @@ export default function DateSection({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   isActive = false,
 }: DateSectionProps) {
+  const { language } = useLanguage();
+  const isUrdu = language === "ur";
   const { weddingDate } = invitationConfig;
+  const t = translations[language].date;
 
   // Google Calendar "Add to Calendar" link
   const startTime = "20261109T170000Z";
@@ -28,16 +33,31 @@ export default function DateSection({
   const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${calendarTitle}&dates=${startTime}/${endTime}&details=${calendarDetails}&location=${calendarLocation}`;
 
   return (
-    <div className="flex flex-col items-center justify-center w-full text-center px-4 select-none">
+    <div
+      dir={isUrdu ? "rtl" : "ltr"}
+      className="flex flex-col items-center justify-center w-full text-center px-4 select-none"
+    >
       {/* Container with no card background or border, sitting naturally on stationery paper */}
       <div className="flex flex-col items-center justify-center w-full max-w-[360px] sm:max-w-[420px] mx-auto">
         {/* 1. Save The Date - Header styled exactly like the Events "THE NIKAH / A Blessed Beginning" header, with "JOIN US" as the eyebrow */}
         <div className="flex flex-col items-center justify-center text-center w-full">
-          <span className="font-sans text-[10px] sm:text-[11px] tracking-[0.32em] uppercase text-[#8c6f3d] font-semibold block mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]">
-            JOIN US
+          <span
+            className={`${
+              isUrdu
+                ? "font-urdu text-[11.5px] sm:text-[12.5px] leading-tight"
+                : "font-sans text-[10px] sm:text-[11px] tracking-[0.32em] uppercase font-semibold"
+            } text-[#8c6f3d] block mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]`}
+          >
+            {t.eyebrow}
           </span>
-          <h2 className="font-serif text-[clamp(1.75rem,5.8vw,2.4rem)] text-[#231510] font-normal tracking-wide letterpress-text leading-tight">
-            Save the Date
+          <h2
+            className={`${
+              isUrdu
+                ? "font-urdu text-[clamp(1.55rem,5vw,2.1rem)] leading-[2.2]"
+                : "font-serif text-[clamp(1.75rem,5.8vw,2.4rem)] font-normal tracking-wide leading-tight"
+            } text-[#231510] letterpress-text`}
+          >
+            {t.title}
           </h2>
         </div>
 
@@ -62,18 +82,34 @@ export default function DateSection({
         {/* 3. Large Date Numerals, Month & Year (Styled with authentic paper-ink & letterpress effect) */}
         <div className="my-2 sm:my-3 flex flex-col items-center justify-center">
           {/* Day Numeral */}
-          <span className="font-serif text-[clamp(3.8rem,12vw,5.2rem)] leading-none text-[#231510] font-light tracking-tight letterpress-text">
-            {weddingDate.day}
+          <span
+            className={`${
+              isUrdu ? "font-urdu text-[clamp(3.2rem,10vw,4.4rem)]" : "font-serif text-[clamp(3.8rem,12vw,5.2rem)] font-light tracking-tight"
+            } leading-none text-[#231510] letterpress-text`}
+          >
+            {isUrdu ? t.dayNumeral : weddingDate.day}
           </span>
 
           {/* Month */}
-          <span className="font-serif text-[clamp(1.4rem,4.8vw,2.1rem)] tracking-[0.28em] text-[#36241c] uppercase mt-2 font-normal paper-ink-text">
-            {weddingDate.month}
+          <span
+            className={`${
+              isUrdu
+                ? "font-urdu text-[clamp(1.25rem,4vw,1.75rem)] tracking-normal mt-1"
+                : "font-serif text-[clamp(1.4rem,4.8vw,2.1rem)] tracking-[0.28em] uppercase mt-2 font-normal"
+            } text-[#36241c] paper-ink-text`}
+          >
+            {isUrdu ? t.month : weddingDate.month}
           </span>
 
           {/* Year */}
-          <span className="font-sans text-[clamp(0.9rem,2.8vw,1.15rem)] tracking-[0.35em] text-[#7a5e30] uppercase font-light mt-1.5 paper-ink-text">
-            {weddingDate.year}
+          <span
+            className={`${
+              isUrdu
+                ? "font-urdu text-[clamp(0.95rem,2.8vw,1.15rem)] tracking-normal mt-0.5 text-[#7a5e30]"
+                : "font-sans text-[clamp(0.9rem,2.8vw,1.15rem)] tracking-[0.35em] uppercase font-light mt-1.5 text-[#7a5e30]"
+            } paper-ink-text`}
+          >
+            {isUrdu ? t.year : weddingDate.year}
           </span>
         </div>
 
@@ -109,7 +145,13 @@ export default function DateSection({
               <path d="M12 14v4" />
               <path d="M10 16h4" />
             </svg>
-            <span className="paper-ink-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]">Add to Calendar</span>
+            <span
+              className={`${
+                isUrdu ? "font-urdu text-[11.5px] sm:text-[12.5px] leading-tight tracking-normal" : "font-sans tracking-[0.22em] uppercase"
+              } paper-ink-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]`}
+            >
+              {t.addToCalendar}
+            </span>
           </a>
         </div>
       </div>

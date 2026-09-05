@@ -5,18 +5,10 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "motion/react";
 import { invitationConfig } from "@/lib/invitation-config";
 import DecorativeDivider from "@/components/ui/DecorativeDivider";
+import { useLanguage } from "@/lib/language-context";
+import { translations } from "@/lib/translations";
 
 type TabId = "nikah" | "location";
-
-interface TabItem {
-  id: TabId;
-  label: string;
-}
-
-const TABS: TabItem[] = [
-  { id: "nikah", label: "NIKAH" },
-  { id: "location", label: "LOCATION" },
-];
 
 interface EventsSectionProps {
   isActive?: boolean;
@@ -27,18 +19,39 @@ export default function EventsSection({
   isActive = true,
 }: EventsSectionProps) {
   const [activeTab, setActiveTab] = useState<TabId>("nikah");
-  const { venue, weddingDate } = invitationConfig;
-  const nikahEvent = invitationConfig.events[0];
+  const { language } = useLanguage();
+  const isUrdu = language === "ur";
+  const t = translations[language].events;
+
+  const tabs = [
+    { id: "nikah" as TabId, label: t.tabs.nikah },
+    { id: "location" as TabId, label: t.tabs.location },
+  ];
 
   return (
-    <div className="flex flex-col items-center justify-center w-full h-full text-center px-4 select-none">
+    <div
+      dir={isUrdu ? "rtl" : "ltr"}
+      className="flex flex-col items-center justify-center w-full h-full text-center px-4 select-none"
+    >
       {/* 1. Header Section - Symmetrically centered in the middle */}
       <div className="flex flex-col items-center justify-center text-center w-full">
-        <span className="font-sans text-[10px] sm:text-[11px] tracking-[0.32em] uppercase text-[#8c6f3d] font-semibold block mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]">
-          THE NIKAH
+        <span
+          className={`${
+            isUrdu
+              ? "font-urdu text-[11.5px] sm:text-[12.5px] leading-tight"
+              : "font-sans text-[10px] sm:text-[11px] tracking-[0.32em] uppercase font-semibold"
+          } text-[#8c6f3d] block mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]`}
+        >
+          {t.eyebrow}
         </span>
-        <h2 className="font-serif text-[clamp(1.75rem,5.8vw,2.4rem)] text-[#231510] font-normal tracking-wide letterpress-text leading-tight">
-          A Blessed Beginning
+        <h2
+          className={`${
+            isUrdu
+              ? "font-urdu text-[clamp(1.55rem,5vw,2.1rem)] leading-loose"
+              : "font-serif text-[clamp(1.75rem,5.8vw,2.4rem)] font-normal tracking-wide leading-tight"
+          } text-[#231510] letterpress-text`}
+        >
+          {t.title}
         </h2>
       </div>
 
@@ -49,14 +62,16 @@ export default function EventsSection({
 
       {/* 2. Embedded Navigation Pills: NIKAH | LOCATION */}
       <div className="flex items-center justify-center gap-3 my-1 no-scrollbar w-full">
-        {TABS.map((tab) => {
+        {tabs.map((tab) => {
           const isCurrent = activeTab === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`relative px-5 py-2 rounded-full text-[10px] sm:text-[11px] font-sans tracking-[0.2em] uppercase font-medium transition-all duration-300 active:scale-[0.98] ${
+              className={`relative px-5 py-2 rounded-full text-[10px] sm:text-[11px] ${
+                isUrdu ? "font-urdu text-[11.5px] sm:text-[12.5px] leading-none" : "font-sans tracking-[0.2em] uppercase font-medium"
+              } transition-all duration-300 active:scale-[0.98] ${
                 isCurrent
                   ? "bg-[#2a1d17] text-[#faf8f5] border-[1.5px] border-[#b59560] shadow-[inset_0_1.5px_2.5px_rgba(0,0,0,0.35),0_1px_1.5px_rgba(255,255,255,0.9),0_0_12px_rgba(181,149,96,0.25)] scale-[1.02]"
                   : "bg-[#2a1d17]/[0.035] text-[#5c443b] hover:text-[#231510] hover:bg-[#2a1d17]/[0.065] border border-[#b59560]/45 shadow-[inset_0_1px_2px_rgba(42,29,23,0.12),0_1px_1px_rgba(255,255,255,0.85)]"
@@ -104,17 +119,35 @@ export default function EventsSection({
                 quality={90}
                 className="paper-press-icon w-16 sm:w-20 h-auto mb-2.5"
               />
-              <h3 className="font-serif text-[clamp(1.75rem,5.5vw,2.35rem)] text-[#231510] font-medium leading-tight letterpress-text">
-                Nikah Ceremony
+              <h3
+                className={`${
+                  isUrdu
+                    ? "font-urdu text-[clamp(1.45rem,4.5vw,1.95rem)] leading-loose"
+                    : "font-serif text-[clamp(1.75rem,5.5vw,2.35rem)] font-medium leading-tight"
+                } text-[#231510] letterpress-text`}
+              >
+                {t.ceremonyTitle}
               </h3>
-              <p className="font-serif italic text-[clamp(1.05rem,3.4vw,1.25rem)] text-[#4a352c] mt-1.5 paper-ink-text leading-snug">
-                In the presence of family and loved ones
+              <p
+                className={`${
+                  isUrdu
+                    ? "font-urdu text-[clamp(0.74rem,2.3vw,0.88rem)] leading-relaxed mt-0.5 text-[#6b625d]"
+                    : "font-serif italic text-[clamp(1.05rem,3.4vw,1.25rem)] leading-snug mt-1.5 text-[#4a352c]"
+                } paper-ink-text`}
+              >
+                {t.ceremonySubtitle}
               </p>
 
               <div className="w-12 h-px bg-[#b59560]/35 mx-auto my-3.5" />
 
-              <span className="font-sans uppercase tracking-[0.2em] text-[#36241c] font-medium text-xs sm:text-[13px] paper-ink-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]">
-                {nikahEvent?.date || `${weddingDate.dayName}, ${weddingDate.month} ${weddingDate.day}, ${weddingDate.year}`}
+              <span
+                className={`${
+                  isUrdu
+                    ? "font-urdu text-[10.5px] sm:text-[11.5px] leading-tight text-[#6b625d]"
+                    : "font-sans uppercase tracking-[0.2em] text-[#36241c] font-medium text-xs sm:text-[13px]"
+                } paper-ink-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]`}
+              >
+                {t.dateString}
               </span>
             </motion.div>
           ) : (
@@ -135,14 +168,28 @@ export default function EventsSection({
                 quality={90}
                 className="paper-press-icon w-16 sm:w-20 h-auto mb-2.5"
               />
-              <h3 className="font-serif text-[clamp(1.6rem,5.2vw,2.15rem)] text-[#231510] font-medium leading-tight letterpress-text">
-                {venue.name}
+              <h3
+                className={`${
+                  isUrdu
+                    ? "font-urdu text-[clamp(1.35rem,4.2vw,1.8rem)] leading-loose"
+                    : "font-serif text-[clamp(1.6rem,5.2vw,2.15rem)] font-medium leading-tight"
+                } text-[#231510] letterpress-text`}
+              >
+                {t.venueName}
               </h3>
-              <p className="font-sans text-xs sm:text-[13px] text-[#4e3a33] mt-1 tracking-wide paper-ink-text">
-                {venue.address}
+              <p
+                className={`${
+                  isUrdu ? "font-urdu text-[10.5px] sm:text-[11.5px] leading-relaxed mt-0.5 text-[#6b625d]" : "font-sans text-xs sm:text-[13px] tracking-wide mt-1 text-[#4e3a33]"
+                } paper-ink-text`}
+              >
+                {t.venueAddress}
               </p>
-              <p className="font-sans text-[11px] sm:text-xs text-[#755f56] tracking-wide paper-ink-text">
-                {venue.cityState}
+              <p
+                className={`${
+                  isUrdu ? "font-urdu text-[9.5px] sm:text-[10.5px] leading-relaxed mt-0.5 text-[#78716c]" : "font-sans text-[11px] sm:text-xs tracking-wide text-[#755f56]"
+                } paper-ink-text`}
+              >
+                {t.venueCity}
               </p>
             </motion.div>
           )}

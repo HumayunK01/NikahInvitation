@@ -4,6 +4,8 @@ import React, { useCallback, useState } from "react";
 import Image from "next/image";
 import { invitationConfig } from "@/lib/invitation-config";
 import DecorativeDivider from "@/components/ui/DecorativeDivider";
+import { useLanguage } from "@/lib/language-context";
+import { translations } from "@/lib/translations";
 
 interface VenueSectionProps {
   isActive?: boolean;
@@ -13,10 +15,13 @@ export default function VenueSection({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   isActive = true,
 }: VenueSectionProps) {
+  const { language } = useLanguage();
+  const isUrdu = language === "ur";
   const { venue } = invitationConfig;
+  const t = translations[language].venue;
 
   // Full address + tap-to-copy support
-  const fullAddress = `${venue.address}, ${venue.cityState}`;
+  const fullAddress = `${isUrdu ? t.address : venue.address}, ${isUrdu ? t.cityState : venue.cityState}`;
   const [copied, setCopied] = useState(false);
 
   const handleCopyAddress = useCallback(async () => {
@@ -59,14 +64,29 @@ export default function VenueSection({
       : null;
 
   return (
-    <div className="flex flex-col items-center justify-center w-full text-center px-4 select-none">
+    <div
+      dir={isUrdu ? "rtl" : "ltr"}
+      className="flex flex-col items-center justify-center w-full text-center px-4 select-none"
+    >
       {/* 1. Header - styled exactly like the "THE NIKAH / A Blessed Beginning" headers, with the venue emblem just before the title */}
       <div className="flex flex-col items-center justify-center text-center w-full">
-        <span className="font-sans text-[10px] sm:text-[11px] tracking-[0.32em] uppercase text-[#8c6f3d] font-semibold block mb-1.5 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]">
-          Destination &amp; Setting
+        <span
+          className={`${
+            isUrdu
+              ? "font-urdu text-[11.5px] sm:text-[12.5px] leading-tight"
+              : "font-sans text-[10px] sm:text-[11px] tracking-[0.32em] uppercase font-semibold"
+          } text-[#8c6f3d] block mb-1.5 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]`}
+        >
+          {t.eyebrow}
         </span>
-        <h2 className="font-serif text-[clamp(1.75rem,5.8vw,2.4rem)] text-[#231510] font-normal tracking-wide letterpress-text leading-tight">
-          The Venue
+        <h2
+          className={`${
+            isUrdu
+              ? "font-urdu text-[clamp(1.55rem,5vw,2.1rem)] leading-loose"
+              : "font-serif text-[clamp(1.75rem,5.8vw,2.4rem)] font-normal tracking-wide leading-tight"
+          } text-[#231510] letterpress-text`}
+        >
+          {t.title}
         </h2>
       </div>
 
@@ -77,8 +97,14 @@ export default function VenueSection({
 
       {/* 3. Venue Name - sitting directly on the stationery paper */}
       <div className="w-full max-w-[340px] sm:max-w-[390px] mx-auto">
-        <h3 className="font-serif text-xl sm:text-2xl text-[#231510] font-medium tracking-wide letterpress-text leading-tight">
-          {venue.name}
+        <h3
+          className={`${
+            isUrdu
+              ? "font-urdu text-xl sm:text-2xl leading-loose"
+              : "font-serif text-xl sm:text-2xl font-medium tracking-wide leading-tight"
+          } text-[#231510] letterpress-text`}
+        >
+          {isUrdu ? t.name : venue.name}
         </h3>
       </div>
 
@@ -95,12 +121,12 @@ export default function VenueSection({
             href={venue.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Open directions to ${venue.name}`}
+            aria-label={isUrdu ? t.openDirections : `Open directions to ${venue.name}`}
             className="block w-full"
           >
             <Image
               src={mapboxImageUrl}
-              alt={`Map showing the location of ${venue.name}`}
+              alt={isUrdu ? t.name : `Map showing the location of ${venue.name}`}
               width={720}
               height={360}
               quality={90}
@@ -111,7 +137,7 @@ export default function VenueSection({
           /* Fallback: Google Maps embed (used until a Mapbox token is configured) */
           <iframe
             src={mapEmbedUrl}
-            title={`Map showing the location of ${venue.name}`}
+            title={isUrdu ? t.name : `Map showing the location of ${venue.name}`}
             loading="lazy"
             allowFullScreen
             referrerPolicy="no-referrer-when-downgrade"
@@ -128,14 +154,24 @@ export default function VenueSection({
           aria-label={`Copy address: ${fullAddress}`}
           className="group mx-auto flex flex-col items-center gap-1 cursor-pointer active:scale-[0.98] transition-transform duration-200"
         >
-          <span className="font-sans text-[11px] sm:text-xs text-[#4e3a33] tracking-wide paper-ink-text leading-snug">
-            {venue.address}
-          </span>
-          <span className="font-sans text-[11px] sm:text-xs text-[#755f56] tracking-wide paper-ink-text leading-snug">
-            {venue.cityState}
+          <span
+            className={`${
+              isUrdu ? "font-urdu text-[10.5px] sm:text-[11.5px] leading-relaxed text-[#6b625d]" : "font-sans text-[11px] sm:text-xs tracking-wide leading-snug text-[#4e3a33]"
+            } paper-ink-text`}
+          >
+            {isUrdu ? t.address : venue.address}
           </span>
           <span
-            className={`inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full border transition-colors duration-300 text-[8.5px] font-sans uppercase tracking-[0.18em] font-semibold ${
+            className={`${
+              isUrdu ? "font-urdu text-[9.5px] sm:text-[10.5px] leading-relaxed text-[#78716c]" : "font-sans text-[11px] sm:text-xs tracking-wide leading-snug text-[#755f56]"
+            } paper-ink-text`}
+          >
+            {isUrdu ? t.cityState : venue.cityState}
+          </span>
+          <span
+            className={`inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full border transition-colors duration-300 ${
+              isUrdu ? "font-urdu text-[10px] sm:text-[11px] leading-none" : "text-[8.5px] font-sans uppercase tracking-[0.18em] font-semibold"
+            } ${
               copied
                 ? "border-[#b59560]/60 text-[#8c6f3d] bg-[#b59560]/10"
                 : "border-[#b59560]/30 text-[#8c6f3d]/80 group-hover:border-[#b59560]/50 group-hover:text-[#8c6f3d]"
@@ -171,7 +207,7 @@ export default function VenueSection({
                 <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
               </svg>
             )}
-            {copied ? "Address Copied" : "Tap to copy"}
+            {copied ? t.addressCopied : t.tapToCopy}
           </span>
         </button>
       </div>

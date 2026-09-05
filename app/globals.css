@@ -31,6 +31,13 @@
   font-family: 'ArabicCustom', 'DecoType Thuluth', var(--font-arabic), serif !important;
 }
 
+.font-urdu {
+  font-family: var(--font-urdu), 'Noto Nastaliq Urdu', serif !important;
+  line-height: 2.2;
+  letter-spacing: 0.02em;
+  word-spacing: 0.12em;
+}
+
 @font-face {
   font-family: 'OrangeAvenue';
   src: url('/fonts/OrangeAvenueRegular.otf') format('opentype');

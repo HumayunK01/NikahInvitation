@@ -10,6 +10,7 @@ interface EnvelopeIntroProps {
   onStartOpen?: () => void;
   isClosing?: boolean;
   isMuted?: boolean;
+  language?: "en" | "ur";
 }
 
 export default function EnvelopeIntro({
@@ -18,6 +19,7 @@ export default function EnvelopeIntro({
   onStartOpen,
   isClosing = false,
   isMuted = true,
+  language = "en",
 }: EnvelopeIntroProps) {
   const openVideoRef = useRef<HTMLVideoElement>(null);
   const closeVideoRef = useRef<HTMLVideoElement>(null);
@@ -248,8 +250,14 @@ export default function EnvelopeIntro({
                 </div>
 
                 {/* Main Action Text */}
-                <span className="font-serif tracking-[0.28em] text-[11px] sm:text-[12px] uppercase text-[#261914] font-semibold transition-colors duration-200 group-hover:text-[#160d0a] select-none pt-0.5">
-                  Tap to Open
+                <span
+                  className={`${
+                    language === "ur"
+                      ? "font-urdu text-[11.5px] sm:text-[12.5px] leading-tight text-[#261914] font-normal"
+                      : "font-serif tracking-[0.28em] text-[11px] sm:text-[12px] uppercase text-[#261914] font-semibold pt-0.5"
+                  } transition-colors duration-200 group-hover:text-[#160d0a] select-none`}
+                >
+                  {language === "ur" ? "کھولنے کے لیے ٹیپ کریں" : "Tap to Open"}
                 </span>
               </button>
             </motion.div>

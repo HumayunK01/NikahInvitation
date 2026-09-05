@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import { invitationConfig } from "@/lib/invitation-config";
 import DecorativeDivider from "@/components/ui/DecorativeDivider";
 import RSVPModal, { RSVPData } from "./RSVPModal";
+import { useLanguage } from "@/lib/language-context";
+import { translations } from "@/lib/translations";
 
 interface RSVPSectionProps {
   isActive?: boolean;
@@ -17,7 +19,10 @@ export default function RSVPSection({
   whatsappNumber,
   onModalToggle,
 }: RSVPSectionProps) {
+  const { language } = useLanguage();
+  const isUrdu = language === "ur";
   const { rsvp } = invitationConfig;
+  const t = translations[language].rsvp;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [savedResponse, setSavedResponse] = useState<RSVPData | null>(null);
 
@@ -44,14 +49,29 @@ export default function RSVPSection({
 
   return (
     <>
-      <div className="flex flex-col items-center justify-center w-full h-full text-center px-4 select-none">
+      <div
+        dir={isUrdu ? "rtl" : "ltr"}
+        className="flex flex-col items-center justify-center w-full h-full text-center px-4 select-none"
+      >
         {/* 1. Header Section - Symmetrically centered matching previous sections */}
         <div className="flex flex-col items-center justify-center text-center w-full">
-          <span className="font-sans text-[10px] sm:text-[11px] tracking-[0.32em] uppercase text-[#8c6f3d] font-semibold block mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]">
-            YOUR RESPONSE
+          <span
+            className={`${
+              isUrdu
+                ? "font-urdu text-[11.5px] sm:text-[12.5px] leading-tight"
+                : "font-sans text-[10px] sm:text-[11px] tracking-[0.32em] uppercase font-semibold"
+            } text-[#8c6f3d] block mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]`}
+          >
+            {t.eyebrow}
           </span>
-          <h2 className="font-serif text-[clamp(1.75rem,5.8vw,2.4rem)] text-[#231510] font-normal tracking-wide letterpress-text leading-tight">
-            Kindly Respond
+          <h2
+            className={`${
+              isUrdu
+                ? "font-urdu text-[clamp(1.55rem,5vw,2.1rem)] leading-[2.2]"
+                : "font-serif text-[clamp(1.75rem,5.8vw,2.4rem)] font-normal tracking-wide leading-tight"
+            } text-[#231510] letterpress-text`}
+          >
+            {t.title}
           </h2>
         </div>
 
@@ -68,14 +88,26 @@ export default function RSVPSection({
             className="absolute inset-[4px] rounded-[13px] border border-[#b59560]/20 pointer-events-none"
           />
 
-          <p className="font-serif italic text-[clamp(1.05rem,3.4vw,1.25rem)] text-[#4a352c] mt-0.5 paper-ink-text leading-snug">
-            The favour of a reply is requested by
+          <p
+            className={`${
+              isUrdu
+                ? "font-urdu text-[clamp(0.75rem,2.4vw,0.92rem)] leading-[2.4] text-[#6b625d]"
+                : "font-serif italic text-[clamp(1.05rem,3.4vw,1.25rem)] leading-snug mt-0.5 text-[#4a352c]"
+            } paper-ink-text`}
+          >
+            {t.requestNote}
           </p>
 
           <div className="w-12 h-px bg-[#b59560]/35 mx-auto my-3" />
 
-          <span className="font-sans uppercase tracking-[0.22em] text-[#36241c] font-semibold text-xs sm:text-[13px] paper-ink-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]">
-            {rsvp.deadline}
+          <span
+            className={`${
+              isUrdu
+                ? "font-urdu text-[10px] sm:text-[11px] leading-[2.0] text-[#78716c]"
+                : "font-sans uppercase tracking-[0.22em] text-[#36241c] font-semibold text-xs sm:text-[13px]"
+            } paper-ink-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]`}
+          >
+            {isUrdu ? t.deadline : rsvp.deadline}
           </span>
 
           {/* Embedded Letterpress "Confirm Presence" Trigger Button */}
@@ -105,14 +137,22 @@ export default function RSVPSection({
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
               <polyline points="22 4 12 14.01 9 11.01" />
             </svg>
-            <span className="paper-ink-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]">
-              {savedResponse ? "Update Your Response" : "Confirm Presence"}
+            <span
+              className={`${
+                isUrdu ? "font-urdu text-[11.5px] sm:text-[12.5px] leading-tight tracking-normal" : "paper-ink-text"
+              } drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]`}
+            >
+              {savedResponse ? t.updateResponse : t.confirmPresence}
             </span>
           </button>
 
           {/* Already Responded Subtle Badge */}
           {savedResponse && (
-            <div className="mt-3 flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-sans tracking-wide text-[#3f6344]">
+            <div
+              className={`mt-3 flex items-center gap-1.5 text-[10.5px] sm:text-[11px] ${
+                isUrdu ? "font-urdu text-[10.5px] sm:text-[11.5px] leading-normal" : "font-sans tracking-wide"
+              } text-[#3f6344]`}
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="12"
@@ -127,7 +167,7 @@ export default function RSVPSection({
                 <polyline points="20 6 9 17 4 12" />
               </svg>
               <span>
-                Response received for <strong>{savedResponse.guestName}</strong>
+                {t.responseReceivedFor} <strong>{savedResponse.guestName}</strong>
               </span>
             </div>
           )}

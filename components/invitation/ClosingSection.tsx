@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from "react";
 import DecorativeDivider from "@/components/ui/DecorativeDivider";
 import { invitationConfig } from "@/lib/invitation-config";
+import { useLanguage } from "@/lib/language-context";
+import { translations } from "@/lib/translations";
 
 interface ClosingSectionProps {
   isActive?: boolean;
@@ -37,6 +39,10 @@ export default function ClosingSection({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   isActive = true,
 }: ClosingSectionProps) {
+  const { language } = useLanguage();
+  const isUrdu = language === "ur";
+  const t = translations[language].closing;
+
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(calculateTimeLeft);
   const [hasMounted, setHasMounted] = useState(false);
 
@@ -52,29 +58,43 @@ export default function ClosingSection({
   }, []);
 
   const countdownItems = [
-    { label: "DAYS", value: timeLeft.days },
-    { label: "HOURS", value: timeLeft.hours },
-    { label: "MINS", value: timeLeft.minutes },
-    { label: "SECS", value: timeLeft.seconds },
+    { label: t.countdown.days, value: timeLeft.days },
+    { label: t.countdown.hours, value: timeLeft.hours },
+    { label: t.countdown.minutes, value: timeLeft.minutes },
+    { label: t.countdown.seconds, value: timeLeft.seconds },
   ];
 
   return (
-    <div className="flex flex-col items-center justify-center w-full text-center px-4 select-none">
+    <div
+      dir={isUrdu ? "rtl" : "ltr"}
+      className="flex flex-col items-center justify-center w-full text-center px-4 select-none"
+    >
       <div className="flex flex-col items-center justify-center w-full max-w-[360px] sm:max-w-[420px] mx-auto">
         {/* Header - Styled consistently with other sections */}
         <div className="flex flex-col items-center justify-center text-center w-full">
-          <span className="font-sans text-[10px] sm:text-[11px] tracking-[0.32em] uppercase text-[#8c6f3d] font-semibold block mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]">
-            COUNTING THE MOMENTS
+          <span
+            className={`${
+              isUrdu ? "font-urdu text-[11.5px] sm:text-[12.5px] leading-tight" : "font-sans text-[10px] sm:text-[11px] tracking-[0.32em] uppercase font-semibold"
+            } text-[#8c6f3d] block mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]`}
+          >
+            {t.eyebrow}
           </span>
-          <h2 className="font-serif text-[clamp(1.75rem,5.8vw,2.4rem)] text-[#231510] font-normal tracking-wide letterpress-text leading-tight">
-            Until the Blessed Day
+          <h2
+            className={`${
+              isUrdu ? "font-urdu text-[clamp(1.55rem,5vw,2.1rem)] leading-[2.2]" : "font-serif text-[clamp(1.75rem,5.8vw,2.4rem)] font-normal tracking-wide leading-tight"
+            } text-[#231510] letterpress-text`}
+          >
+            {t.title}
           </h2>
           <DecorativeDivider variant="diamond" className="my-2.5 origin-center" />
         </div>
 
         {/* 4 Countdown Containers with Signature Debossed Stationery Styling */}
         <div className="w-full flex justify-center mt-3">
-          <div className="grid grid-cols-4 gap-2 sm:gap-3 w-full max-w-[325px] sm:max-w-[370px]">
+          <div
+            dir={isUrdu ? "rtl" : "ltr"}
+            className="grid grid-cols-4 gap-2 sm:gap-3 w-full max-w-[325px] sm:max-w-[370px]"
+          >
             {countdownItems.map((item) => (
               <div
                 key={item.label}
@@ -92,7 +112,11 @@ export default function ClosingSection({
                 >
                   {hasMounted ? String(item.value).padStart(2, "0") : "00"}
                 </span>
-                <span className="font-sans text-[8px] sm:text-[9px] tracking-[0.22em] uppercase text-[#8c6f3d] font-semibold mt-1.5 drop-shadow-[0_0.5px_0.5px_rgba(255,255,255,0.8)]">
+                <span
+                  className={`${
+                    isUrdu ? "font-urdu text-[10px] sm:text-[11px] leading-tight tracking-normal font-medium" : "font-sans text-[8px] sm:text-[9px] tracking-[0.22em] uppercase font-semibold"
+                  } text-[#8c6f3d] mt-1.5 drop-shadow-[0_0.5px_0.5px_rgba(255,255,255,0.8)]`}
+                >
                   {item.label}
                 </span>
               </div>
@@ -102,12 +126,20 @@ export default function ClosingSection({
 
         {/* Footer: With Best Compliments From */}
         <div className="mt-12 sm:mt-16 flex flex-col items-center justify-center text-center w-full max-w-[325px] sm:max-w-[370px]">
-          <span className="font-sans text-[9px] sm:text-[9.5px] tracking-[0.28em] uppercase text-[#8c6f3d] font-semibold block mb-1 drop-shadow-[0_0.5px_0.5px_rgba(255,255,255,0.8)]">
-            WITH BEST COMPLIMENTS FROM
+          <span
+            className={`${
+              isUrdu ? "font-urdu text-[11.5px] sm:text-[12.5px] leading-tight" : "font-sans text-[9px] sm:text-[9.5px] tracking-[0.28em] uppercase font-semibold"
+            } text-[#8c6f3d] block mb-1 drop-shadow-[0_0.5px_0.5px_rgba(255,255,255,0.8)]`}
+          >
+            {t.complimentsEyebrow}
           </span>
 
-          <p className="font-serif italic text-sm sm:text-base text-[#231510] font-medium tracking-wide paper-ink-text leading-snug">
-            {invitationConfig.closing.complimentsFrom || "Near & Dear Ones, Relatives & Friends"}
+          <p
+            className={`${
+              isUrdu ? "font-urdu text-[11.5px] sm:text-[12.5px] leading-[2.4] text-[#6b625d] font-normal" : "font-serif italic text-sm sm:text-base font-medium tracking-wide leading-snug text-[#231510]"
+            } paper-ink-text`}
+          >
+            {isUrdu ? t.complimentsFrom : (invitationConfig.closing.complimentsFrom || "Near & Dear Ones, Relatives & Friends")}
           </p>
         </div>
       </div>

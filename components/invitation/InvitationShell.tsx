@@ -14,6 +14,8 @@ import ClosingSection from "@/components/invitation/ClosingSection";
 import AudioToggle from "@/components/ui/AudioToggle";
 import StationeryBackdrop from "@/components/ui/StationeryBackdrop";
 import LuxuryPreloader from "@/components/ui/LuxuryPreloader";
+import LanguageToggle from "@/components/ui/LanguageToggle";
+import { LanguageProvider, SupportedLanguage } from "@/lib/language-context";
 import Lenis from "lenis";
 
 const TOTAL_SLIDES = 7;
@@ -24,6 +26,7 @@ interface InvitationShellProps {
 
 export default function InvitationShell({ whatsappNumber }: InvitationShellProps = {}) {
   const [isPreloaderActive, setIsPreloaderActive] = useState(true);
+  const [language, setLanguage] = useState<SupportedLanguage>("en");
   const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [isFirstPageOutro, setIsFirstPageOutro] = useState(false);
@@ -101,6 +104,14 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
   useEffect(() => {
     isResettingRef.current = isResetting;
   }, [isResetting]);
+
+  // Synchronize document direction and language attributes
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.setAttribute("dir", language === "ur" ? "rtl" : "ltr");
+      document.documentElement.setAttribute("lang", language);
+    }
+  }, [language]);
 
   // Clean up scroll animation on unmount
   useEffect(() => {
@@ -503,56 +514,67 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
   }, [isEnvelopeOpen, isClosing]);
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] w-full flex items-center justify-center desktop-ambient-bg overflow-hidden select-none">
-      {/* Royal Wedding Luxury Preloader */}
-      {isPreloaderActive && (
-        <LuxuryPreloader onLoadingComplete={() => setIsPreloaderActive(false)} />
-      )}
+    <LanguageProvider language={language} setLanguage={setLanguage}>
+      <div className="h-[100dvh] max-h-[100dvh] w-full flex items-center justify-center desktop-ambient-bg overflow-hidden select-none">
+        {/* Royal Wedding Luxury Preloader */}
+        {isPreloaderActive && (
+          <LuxuryPreloader onLoadingComplete={() => setIsPreloaderActive(false)} />
+        )}
 
-      {/* Floating Replay Envelope Button (top-left, visible after envelope opens) */}
-      {isEnvelopeOpen && !isClosing && !isResetting && !isRSVPModalOpen && (
-        <button
-          type="button"
-          onClick={handleResetEnvelope}
-          aria-label="Close and reset envelope"
-          style={{ top: "max(14px, env(safe-area-inset-top, 14px))" }}
-          className="fixed left-3 sm:left-4 z-[100] p-2.5 rounded-full bg-[#2a2422]/70 hover:bg-[#2a2422]/85 backdrop-blur-md border border-[#b59560]/40 text-[#eaddcf] transition-all duration-300 focus:outline-none focus:ring-1 focus:ring-[#b59560]/50 shadow-md active:scale-95"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+        {/* Floating Replay Envelope Button (top-left, visible after envelope opens) */}
+        {isEnvelopeOpen && !isClosing && !isResetting && !isRSVPModalOpen && (
+          <button
+            type="button"
+            onClick={handleResetEnvelope}
+            aria-label={language === "ur" ? "لفافہ دوبارہ بند کریں" : "Close and reset envelope"}
+            title={language === "ur" ? "لفافہ دوبارہ بند کریں" : "Close and reset envelope"}
+            style={{ top: "max(14px, env(safe-area-inset-top, 14px))" }}
+            className="fixed left-3 sm:left-4 z-[100] p-2.5 rounded-full bg-[#2a2422]/70 hover:bg-[#2a2422]/85 backdrop-blur-md border border-[#b59560]/40 text-[#eaddcf] transition-all duration-300 focus:outline-none focus:ring-1 focus:ring-[#b59560]/50 shadow-md active:scale-95"
           >
-            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-            <path d="M3 3v5h5" />
-          </svg>
-        </button>
-      )}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+        )}
 
-      {/* Background Wedding Nasheed Audio */}
-      <audio
-        ref={audioRef}
-        src={invitationConfig.assets.audioTrack || "/audio/nasheed.mp3"}
-        loop
-        preload="auto"
-      />
-
-      {/* Floating Audio Toggle (top-right, shown once preloader finishes) */}
-      {!isPreloaderActive && (
-        <AudioToggle
-          isMuted={isAudioMuted}
-          onToggle={handleAudioToggle}
+        {/* Background Wedding Nasheed Audio */}
+        <audio
+          ref={audioRef}
+          src={invitationConfig.assets.audioTrack || "/audio/nasheed.mp3"}
+          loop
+          preload="auto"
         />
-      )}
+
+        {/* Floating Language & Audio Toggles (top-right, shown once preloader finishes) */}
+        {!isPreloaderActive && (
+          <>
+            <LanguageToggle
+              language={language}
+              onToggle={(newLang) => setLanguage(newLang)}
+            />
+            <AudioToggle
+              isMuted={isAudioMuted}
+              onToggle={handleAudioToggle}
+            />
+          </>
+        )}
 
       {/* Main Responsive Mobile Frame (edge-to-edge on mobile, luxury centered 9:16 card on desktop) */}
-      <main className="relative h-[100dvh] max-h-[100dvh] w-full sm:w-auto sm:aspect-[1080/1920] luxury-card-shadow sm:rounded-2xl overflow-hidden flex flex-col justify-center items-center bg-[#ece7df]">
+      <main
+        dir={language === "ur" ? "rtl" : "ltr"}
+        className="relative h-[100dvh] max-h-[100dvh] w-full sm:w-auto sm:aspect-[1080/1920] luxury-card-shadow sm:rounded-2xl overflow-hidden flex flex-col justify-center items-center bg-[#ece7df]"
+      >
         {/* The Wedding Invitation Card Deck */}
         <div
           className={`relative w-full h-full transition-opacity duration-700 ${
@@ -730,9 +752,9 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
         </div>
       </main>
 
-      {/* Full-Screen Envelope Intro Scene (Edge-to-edge on mobile, luxury centered frame on desktop matching the card) */}
+      {/* Full-Screen Envelope Intro Scene (Active after Preloader, Edge-to-edge on mobile, luxury centered frame on desktop matching the card) */}
       <AnimatePresence mode="wait">
-        {(!isEnvelopeOpen || isClosing) && (
+        {!isPreloaderActive && (!isEnvelopeOpen || isClosing) && (
           <motion.div
             key="envelope-intro"
             initial={isClosing ? { opacity: 0 } : false}
@@ -750,6 +772,7 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
             <div className="relative h-[100dvh] max-h-[100dvh] w-full sm:w-auto sm:aspect-[1080/1920] luxury-card-shadow sm:rounded-2xl overflow-hidden flex items-center justify-center bg-[#f8f9f3]">
               <EnvelopeIntro
                 isClosing={isClosing}
+                language={language}
                 onStartOpen={handleEnvelopeStartOpen}
                 onOpenComplete={() => {
                   setIsClosing(false);
@@ -803,5 +826,6 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
         )}
       </AnimatePresence>
     </div>
+    </LanguageProvider>
   );
 }

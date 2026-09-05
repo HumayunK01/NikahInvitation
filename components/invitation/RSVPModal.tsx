@@ -7,6 +7,8 @@ import { motion, AnimatePresence } from "motion/react";
 import DecorativeDivider from "@/components/ui/DecorativeDivider";
 import GoldenConfetti from "@/components/ui/GoldenConfetti";
 import { invitationConfig } from "@/lib/invitation-config";
+import { useLanguage } from "@/lib/language-context";
+import { translations } from "@/lib/translations";
 
 interface RSVPModalProps {
   isOpen: boolean;
@@ -64,6 +66,10 @@ export default function RSVPModal({
   onSuccess,
   whatsappNumber,
 }: RSVPModalProps) {
+  const { language } = useLanguage();
+  const isUrdu = language === "ur";
+  const t = translations[language].rsvp.modal;
+
   const [step, setStep] = useState<number>(1);
   const [familySide, setFamilySide] = useState<string>("");
   const [attending, setAttending] = useState<string>("");
@@ -72,6 +78,42 @@ export default function RSVPModal({
   const [nameError, setNameError] = useState<string>("");
   const [confettiTrigger, setConfettiTrigger] = useState<number>(0);
   const [mounted, setMounted] = useState(false);
+
+  const familyOptions = [
+    {
+      id: "bride",
+      label: t.sides.bride.label,
+      subtitle: t.sides.bride.subtitle,
+      icon: "/assets/bride.webp",
+    },
+    {
+      id: "groom",
+      label: t.sides.groom.label,
+      subtitle: t.sides.groom.subtitle,
+      icon: "/assets/groom.webp",
+    },
+    {
+      id: "both",
+      label: t.sides.both.label,
+      subtitle: t.sides.both.subtitle,
+      icon: "/assets/friends.webp",
+    },
+  ];
+
+  const attendanceOptions = [
+    {
+      id: "yes",
+      label: t.attendance.yes.label,
+      subtitle: t.attendance.yes.subtitle,
+      icon: "/assets/dua.webp",
+    },
+    {
+      id: "no",
+      label: t.attendance.no.label,
+      subtitle: t.attendance.no.subtitle,
+      icon: "/assets/afar.webp",
+    },
+  ];
 
   useEffect(() => {
     setMounted(true);
@@ -99,21 +141,19 @@ export default function RSVPModal({
     }
   }, [isOpen]);
 
-  // Lock background scrolling and interactions when modal is open
+  // Prevent background scroll when modal is active
   useEffect(() => {
     if (isOpen) {
-      const originalOverflow = document.body.style.overflow;
-      const originalTouchAction = document.body.style.touchAction;
       document.body.style.overflow = "hidden";
       document.body.style.touchAction = "none";
-      document.body.classList.add("overflow-hidden");
-
-      return () => {
-        document.body.style.overflow = originalOverflow;
-        document.body.style.touchAction = originalTouchAction;
-        document.body.classList.remove("overflow-hidden");
-      };
+    } else {
+      document.body.style.overflow = "";
+      document.body.style.touchAction = "";
     }
+    return () => {
+      document.body.style.overflow = "";
+      document.body.style.touchAction = "";
+    };
   }, [isOpen]);
 
   // Handle escape key
@@ -140,7 +180,7 @@ export default function RSVPModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!guestName.trim()) {
-      setNameError("Please enter your name so we know who to expect.");
+      setNameError(t.nameError);
       return;
     }
 
@@ -167,20 +207,33 @@ export default function RSVPModal({
     setIsSubmitted(false);
   };
 
-  // WhatsApp share message
+  // WhatsApp share message (bilingual)
   const generateWhatsAppUrl = () => {
     const sideText =
       familySide === "bride"
-        ? "Bride's Side (Shaikh Family)"
+        ? isUrdu
+          ? "دلہن کی جانب سے (شیخ فیملی)"
+          : "Bride's Side (Shaikh Family)"
         : familySide === "groom"
-        ? "Groom's Side (Beg Family)"
+        ? isUrdu
+          ? "دولہا کی جانب سے (بیگ فیملی)"
+          : "Groom's Side (Beg Family)"
+        : isUrdu
+        ? "مشترکہ / مخلص احباب"
         : "Both / Dear Friends";
+
     const statusText =
       attending === "yes"
-        ? "Insha'Allah, Joyfully Attending"
+        ? isUrdu
+          ? "ان شاء اللہ، باخوشی شرکت کریں گے"
+          : "Insha'Allah, Joyfully Attending"
+        : isUrdu
+        ? "دور سے دلی دعائیں"
         : "Sending warm wishes & Duas from afar";
 
-    const text = `Assalamu Alaikum! Here is my RSVP for the Nikah of Iqra & Ashar:\n\n*Guest Name:* ${guestName}\n*Side:* ${sideText}\n*Status:* ${statusText}\n\nLooking forward to the blessed occasion!`;
+    const text = isUrdu
+      ? `السلام علیکم ورحمۃ اللہ وبرکاتہ! عقدِ مسنون اقراء اور اشعر کی تقریب کے لیے شرکت کی اطلاع:\n\n*مہمان کا نام:* ${guestName}\n*فریق:* ${sideText}\n*شرکت:* ${statusText}\n\nدعوت کے لیے بہت بہت شکریہ!`
+      : `Assalamu Alaikum! Here is my RSVP for the Nikah of Iqra & Ashar:\n\n*Guest Name:* ${guestName}\n*Side:* ${sideText}\n*Status:* ${statusText}\n\nLooking forward to the blessed occasion!`;
 
     const targetPhone =
       whatsappNumber ||
@@ -227,6 +280,7 @@ export default function RSVPModal({
 
         {/* Modal Card: Real stationery paper backdrop, debossed gold hairline borders, and letterpress depth */}
         <motion.div
+          dir={isUrdu ? "rtl" : "ltr"}
           initial={{ opacity: 0, scale: 0.93, y: 16 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.93, y: 16 }}
@@ -262,7 +316,9 @@ export default function RSVPModal({
                 <button
                   type="button"
                   onClick={() => setStep((prev) => prev - 1)}
-                  className="group flex items-center gap-1.5 text-[10px] sm:text-[11px] font-sans tracking-[0.2em] uppercase font-medium text-[#8c6f3d] hover:text-[#422e12] transition-all py-1.5 px-3 rounded-full bg-[#2a1d17]/[0.035] hover:bg-[#2a1d17]/[0.07] border border-[#b59560]/40 shadow-2xs active:scale-95"
+                  className={`group flex items-center gap-1.5 text-[10px] sm:text-[11px] ${
+                    isUrdu ? "font-urdu text-[11.5px] leading-none" : "font-sans tracking-[0.2em] uppercase font-medium"
+                  } text-[#8c6f3d] hover:text-[#422e12] transition-all py-1.5 px-3 rounded-full bg-[#2a1d17]/[0.035] hover:bg-[#2a1d17]/[0.07] border border-[#b59560]/40 shadow-2xs active:scale-95`}
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -274,12 +330,12 @@ export default function RSVPModal({
                     strokeWidth="2.4"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="text-[#9c7c44] group-hover:-translate-x-0.5 transition-transform drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]"
+                    className={`text-[#9c7c44] ${isUrdu ? "rotate-180 group-hover:translate-x-0.5" : "group-hover:-translate-x-0.5"} transition-transform drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]`}
                   >
                     <polyline points="15 18 9 12 15 6" />
                   </svg>
                   <span className="paper-ink-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]">
-                    Back
+                    {t.backButton}
                   </span>
                 </button>
               ) : (
@@ -327,28 +383,42 @@ export default function RSVPModal({
                   {/* STEP 1: Side of Family */}
                   {step === 1 && (
                     <div className="w-full flex flex-col items-center">
-                      <span className="font-sans text-[10px] tracking-[0.32em] uppercase text-[#8c6f3d] font-semibold mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]">
-                        FAMILY AFFILIATION
+                      <span
+                        className={`${
+                          isUrdu ? "font-urdu text-[11px] sm:text-[12px] leading-tight" : "font-sans text-[10px] tracking-[0.32em] uppercase font-semibold"
+                        } text-[#8c6f3d] mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]`}
+                      >
+                        {t.step1Eyebrow}
                       </span>
-                      <h3 className="font-serif text-[clamp(1.45rem,4.8vw,1.8rem)] text-[#231510] font-normal tracking-wide letterpress-text leading-snug">
-                        Whose side are you joining us from?
+                      <h3
+                        className={`${
+                          isUrdu ? "font-urdu text-[clamp(1.2rem,4vw,1.55rem)] leading-loose" : "font-serif text-[clamp(1.45rem,4.8vw,1.8rem)] font-normal tracking-wide leading-snug"
+                        } text-[#231510] letterpress-text`}
+                      >
+                        {t.step1Title}
                       </h3>
 
                       <DecorativeDivider variant="diamond" className="my-2.5 origin-center" />
 
-                      <p className="font-serif italic text-xs text-[#5c443b] mb-4 paper-ink-text">
-                        Please tap an option below
+                      <p
+                        className={`${
+                          isUrdu ? "font-urdu text-[11px] sm:text-[11.5px] leading-relaxed text-[#6b625d]" : "font-serif italic text-xs text-[#5c443b]"
+                        } mb-4 paper-ink-text`}
+                      >
+                        {isUrdu ? "براہِ کرم ایک اختیار منتخب فرمائیں" : "Please tap an option below"}
                       </p>
 
                       <div className="w-full space-y-2.5">
-                        {FAMILY_SIDE_OPTIONS.map((opt) => {
+                        {familyOptions.map((opt) => {
                           const isSelected = familySide === opt.id;
                           return (
                             <button
                               key={opt.id}
                               type="button"
                               onClick={() => handleSelectSide(opt.id)}
-                              className={`group relative w-full flex items-center justify-between p-3.5 sm:p-4 rounded-2xl text-left transition-all duration-300 active:scale-[0.99] min-h-[74px] sm:min-h-[78px] overflow-hidden ${
+                              className={`group relative w-full flex items-center justify-between p-3.5 sm:p-4 rounded-2xl ${
+                                isUrdu ? "text-right" : "text-left"
+                              } transition-all duration-300 active:scale-[0.99] min-h-[74px] sm:min-h-[78px] overflow-hidden ${
                                 isSelected
                                   ? "bg-gradient-to-r from-[#b59560]/18 via-[#b59560]/10 to-[#c8a568]/18 border-[1.8px] border-[#b59560] shadow-[0_0_16px_rgba(181,149,96,0.28),inset_0_1.5px_2px_rgba(255,255,255,0.9),0_2px_6px_rgba(42,29,23,0.06)] scale-[1.01]"
                                   : "bg-[#2a1d17]/[0.025] hover:bg-[#2a1d17]/[0.05] border border-[#b59560]/35 hover:border-[#b59560]/75 shadow-[inset_0_1.5px_2px_rgba(42,29,23,0.06),0_1px_1.5px_rgba(255,255,255,0.85)]"
@@ -374,7 +444,9 @@ export default function RSVPModal({
                                 </div>
                                 <div>
                                   <h4
-                                    className={`font-serif text-[15px] sm:text-base font-medium leading-tight ${
+                                    className={`${
+                                      isUrdu ? "font-urdu text-[13.5px] sm:text-[14.5px]" : "font-serif text-[15px] sm:text-base"
+                                    } font-medium leading-tight ${
                                       isSelected
                                         ? "text-[#1d120c] font-semibold letterpress-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]"
                                         : "text-[#231510] letterpress-text"
@@ -383,11 +455,13 @@ export default function RSVPModal({
                                     {opt.label}
                                   </h4>
                                   <p
-                                    className={`font-sans text-[11px] sm:text-xs mt-0.5 tracking-wide ${
-                                      isSelected
-                                        ? "text-[#7a5e30] font-medium paper-ink-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.7)]"
-                                        : "text-[#755f56] paper-ink-text"
-                                    }`}
+                                    className={`${
+                                      isUrdu
+                                        ? "font-urdu text-[10px] sm:text-[10.5px] text-[#6b625d]"
+                                        : isSelected
+                                        ? "font-sans text-[11px] sm:text-xs text-[#7a5e30] font-medium"
+                                        : "font-sans text-[11px] sm:text-xs text-[#755f56]"
+                                    } mt-0.5 tracking-wide paper-ink-text`}
                                   >
                                     {opt.subtitle}
                                   </p>
@@ -431,28 +505,42 @@ export default function RSVPModal({
                   {/* STEP 2: Attendance */}
                   {step === 2 && (
                     <div className="w-full flex flex-col items-center">
-                      <span className="font-sans text-[10px] tracking-[0.32em] uppercase text-[#8c6f3d] font-semibold mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]">
-                        NIKAH CEREMONY
+                      <span
+                        className={`${
+                          isUrdu ? "font-urdu text-[11px] sm:text-[12px] leading-tight" : "font-sans text-[10px] tracking-[0.32em] uppercase font-semibold"
+                        } text-[#8c6f3d] mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]`}
+                      >
+                        {t.step2Eyebrow}
                       </span>
-                      <h3 className="font-serif text-[clamp(1.45rem,4.8vw,1.8rem)] text-[#231510] font-normal tracking-wide letterpress-text leading-snug">
-                        Will you be attending the Nikah?
+                      <h3
+                        className={`${
+                          isUrdu ? "font-urdu text-[clamp(1.2rem,4vw,1.55rem)] leading-loose" : "font-serif text-[clamp(1.45rem,4.8vw,1.8rem)] font-normal tracking-wide leading-snug"
+                        } text-[#231510] letterpress-text`}
+                      >
+                        {t.step2Title}
                       </h3>
 
                       <DecorativeDivider variant="diamond" className="my-2.5 origin-center" />
 
-                      <p className="font-serif italic text-xs text-[#5c443b] mb-4 paper-ink-text">
-                        Monday, November 09, 2026
+                      <p
+                        className={`${
+                          isUrdu ? "font-urdu text-[11px] sm:text-[11.5px] leading-relaxed text-[#6b625d]" : "font-serif italic text-xs text-[#5c443b]"
+                        } mb-4 paper-ink-text`}
+                      >
+                        {isUrdu ? "براہِ کرم اپنی دستیابی کی تصدیق فرمائیں" : "Please select your attendance status"}
                       </p>
 
                       <div className="w-full space-y-2.5">
-                        {ATTENDANCE_OPTIONS.map((opt) => {
+                        {attendanceOptions.map((opt) => {
                           const isSelected = attending === opt.id;
                           return (
                             <button
                               key={opt.id}
                               type="button"
                               onClick={() => handleSelectAttending(opt.id)}
-                              className={`group relative w-full flex items-center justify-between p-3.5 sm:p-4 rounded-2xl text-left transition-all duration-300 active:scale-[0.99] min-h-[74px] sm:min-h-[78px] overflow-hidden ${
+                              className={`group relative w-full flex items-center justify-between p-3.5 sm:p-4 rounded-2xl ${
+                                isUrdu ? "text-right" : "text-left"
+                              } transition-all duration-300 active:scale-[0.99] min-h-[74px] sm:min-h-[78px] overflow-hidden ${
                                 isSelected
                                   ? "bg-gradient-to-r from-[#b59560]/18 via-[#b59560]/10 to-[#c8a568]/18 border-[1.8px] border-[#b59560] shadow-[0_0_16px_rgba(181,149,96,0.28),inset_0_1.5px_2px_rgba(255,255,255,0.9),0_2px_6px_rgba(42,29,23,0.06)] scale-[1.01]"
                                   : "bg-[#2a1d17]/[0.025] hover:bg-[#2a1d17]/[0.05] border border-[#b59560]/35 hover:border-[#b59560]/75 shadow-[inset_0_1.5px_2px_rgba(42,29,23,0.06),0_1px_1.5px_rgba(255,255,255,0.85)]"
@@ -478,7 +566,9 @@ export default function RSVPModal({
                                 </div>
                                 <div>
                                   <h4
-                                    className={`font-serif text-[15px] sm:text-base font-medium leading-tight ${
+                                    className={`${
+                                      isUrdu ? "font-urdu text-[13.5px] sm:text-[14.5px]" : "font-serif text-[15px] sm:text-base"
+                                    } font-medium leading-tight ${
                                       isSelected
                                         ? "text-[#1d120c] font-semibold letterpress-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]"
                                         : "text-[#231510] letterpress-text"
@@ -487,11 +577,13 @@ export default function RSVPModal({
                                     {opt.label}
                                   </h4>
                                   <p
-                                    className={`font-sans text-[11px] sm:text-xs mt-0.5 tracking-wide ${
-                                      isSelected
-                                        ? "text-[#7a5e30] font-medium paper-ink-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.7)]"
-                                        : "text-[#755f56] paper-ink-text"
-                                    }`}
+                                    className={`${
+                                      isUrdu
+                                        ? "font-urdu text-[10px] sm:text-[10.5px] text-[#6b625d]"
+                                        : isSelected
+                                        ? "font-sans text-[11px] sm:text-xs text-[#7a5e30] font-medium"
+                                        : "font-sans text-[11px] sm:text-xs text-[#755f56]"
+                                    } mt-0.5 tracking-wide paper-ink-text`}
                                   >
                                     {opt.subtitle}
                                   </p>
@@ -535,29 +627,44 @@ export default function RSVPModal({
                   {/* STEP 3: Guest Name ONLY (Final Step) */}
                   {step === 3 && (
                     <form onSubmit={handleSubmit} className="w-full flex flex-col items-center">
-                      <span className="font-sans text-[10px] tracking-[0.32em] uppercase text-[#8c6f3d] font-semibold mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]">
-                        FINAL STEP
+                      <span
+                        className={`${
+                          isUrdu ? "font-urdu text-[11px] sm:text-[12px] leading-tight" : "font-sans text-[10px] tracking-[0.32em] uppercase font-semibold"
+                        } text-[#8c6f3d] mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]`}
+                      >
+                        {t.step3Eyebrow}
                       </span>
-                      <h3 className="font-serif text-[clamp(1.45rem,4.8vw,1.8rem)] text-[#231510] font-normal tracking-wide letterpress-text leading-snug">
-                        Kindly enter your name
+                      <h3
+                        className={`${
+                          isUrdu ? "font-urdu text-[clamp(1.2rem,4vw,1.55rem)] leading-loose" : "font-serif text-[clamp(1.45rem,4.8vw,1.8rem)] font-normal tracking-wide letterpress-text leading-snug"
+                        } text-[#231510] letterpress-text`}
+                      >
+                        {t.step3Title}
                       </h3>
 
                       <DecorativeDivider variant="diamond" className="my-2.5 origin-center" />
 
-                      <p className="font-serif italic text-xs text-[#5c443b] mb-5 paper-ink-text">
-                        So the family can warmly welcome you
+                      <p
+                        className={`${
+                          isUrdu ? "font-urdu text-[11px] sm:text-[11.5px] leading-relaxed text-[#6b625d]" : "font-serif italic text-xs text-[#5c443b]"
+                        } mb-5 paper-ink-text`}
+                      >
+                        {t.step3Subtitle}
                       </p>
 
                       <div className="w-full text-center mb-6">
                         <label
                           htmlFor="rsvp-name"
-                          className="block text-[10.5px] sm:text-xs font-sans font-semibold tracking-[0.24em] text-[#342621] uppercase mb-2 paper-ink-text"
+                          className={`block ${
+                            isUrdu ? "font-urdu text-[12px] leading-tight mb-1" : "text-[10.5px] sm:text-xs font-sans tracking-[0.24em] uppercase mb-2 font-semibold"
+                          } text-[#342621] paper-ink-text`}
                         >
-                          YOUR FULL NAME / FAMILY NAME <span className="text-[#a83232]">*</span>
+                          {isUrdu ? "آپ کا مکمل نام / فیملی کا نام" : "YOUR FULL NAME / FAMILY NAME"} <span className="text-[#a83232]">*</span>
                         </label>
                         <input
                           id="rsvp-name"
                           type="text"
+                          dir={isUrdu ? "rtl" : "ltr"}
                           autoFocus
                           required
                           value={guestName}
@@ -568,11 +675,13 @@ export default function RSVPModal({
                           onKeyDown={(e) => {
                             e.stopPropagation();
                           }}
-                          placeholder="e.g. Tariq Shaikh / Mr. & Mrs. Farooqui"
-                          className="w-full px-5 py-3.5 text-base sm:text-lg font-serif text-[#231510] placeholder:text-[#8c6f3d]/45 placeholder:font-serif placeholder:italic rounded-2xl bg-[#2a1d17]/[0.025] hover:bg-[#2a1d17]/[0.045] focus:bg-white/95 border-[1.5px] border-[#b59560]/45 focus:border-[#b59560] focus:ring-3 focus:ring-[#b59560]/20 shadow-[inset_0_2px_4px_rgba(42,29,23,0.08),0_1px_1.5px_rgba(255,255,255,0.9)] transition-all outline-none text-center"
+                          placeholder={t.namePlaceholder}
+                          className={`w-full px-5 py-3.5 text-base sm:text-lg ${
+                            isUrdu ? "font-urdu" : "font-serif"
+                          } text-[#231510] placeholder:text-[#8c6f3d]/45 placeholder:font-serif placeholder:italic rounded-2xl bg-[#2a1d17]/[0.025] hover:bg-[#2a1d17]/[0.045] focus:bg-white/95 border-[1.5px] border-[#b59560]/45 focus:border-[#b59560] focus:ring-3 focus:ring-[#b59560]/20 shadow-[inset_0_2px_4px_rgba(42,29,23,0.08),0_1px_1.5px_rgba(255,255,255,0.9)] transition-all outline-none text-center`}
                         />
                         {nameError && (
-                          <p className="text-[#a83232] text-xs mt-2 font-sans">{nameError}</p>
+                          <p className={`text-[#a83232] text-xs mt-2 ${isUrdu ? "font-urdu" : "font-sans"}`}>{nameError}</p>
                         )}
                       </div>
 
@@ -599,8 +708,12 @@ export default function RSVPModal({
                         >
                           <polyline points="20 6 9 17 4 12" />
                         </svg>
-                        <span className="paper-ink-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]">
-                          Submit Response
+                        <span
+                          className={`${
+                            isUrdu ? "font-urdu text-[13px] sm:text-[14px] leading-tight tracking-normal font-normal" : "paper-ink-text"
+                          } drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]`}
+                        >
+                          {t.submitButton}
                         </span>
                       </button>
                     </form>
@@ -633,16 +746,29 @@ export default function RSVPModal({
                     </svg>
                   </div>
 
-                  <span className="font-sans text-[10px] sm:text-[10.5px] tracking-[0.32em] uppercase text-[#8c6f3d] font-semibold block mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]">
-                    ALHAMDULILLAH
+                  <span
+                    className={`${
+                      isUrdu ? "font-urdu text-[11.5px] sm:text-[12.5px] leading-tight" : "font-sans text-[10px] sm:text-[10.5px] tracking-[0.32em] uppercase font-semibold"
+                    } text-[#8c6f3d] block mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]`}
+                  >
+                    {isUrdu ? "الحمد للہ" : "ALHAMDULILLAH"}
                   </span>
 
-                  <h3 className="font-serif text-[clamp(1.6rem,5vw,2.1rem)] text-[#231510] font-normal tracking-wide letterpress-text leading-tight mb-2">
-                    JazakAllahu Khayran!
+                  <h3
+                    className={`${
+                      isUrdu ? "font-urdu text-[clamp(1.4rem,4.5vw,1.9rem)] leading-loose" : "font-serif text-[clamp(1.6rem,5vw,2.1rem)] font-normal tracking-wide leading-tight"
+                    } text-[#231510] letterpress-text mb-2`}
+                  >
+                    {t.confirmationTitle}
                   </h3>
 
-                  <p className="font-serif italic text-sm sm:text-base text-[#4a352c] mb-6 leading-snug paper-ink-text">
-                    Thank you, <strong className="font-semibold text-[#231510]">{guestName}</strong>!
+                  <p
+                    className={`${
+                      isUrdu ? "font-urdu text-sm sm:text-base leading-loose" : "font-serif italic text-sm sm:text-base leading-snug"
+                    } text-[#4a352c] mb-6 paper-ink-text`}
+                  >
+                    {isUrdu ? `${t.confirmationSubtitle} شکریہ، ` : "Thank you, "}
+                    <strong className="font-semibold text-[#231510]">{guestName}</strong>!
                   </p>
 
                   {/* Actions: Share via WhatsApp or Close */}
@@ -651,7 +777,9 @@ export default function RSVPModal({
                       href={generateWhatsAppUrl()}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group relative inline-flex items-center justify-center gap-2.5 w-full py-3 px-6 rounded-full text-[11px] sm:text-xs font-sans tracking-[0.18em] uppercase font-semibold text-[#faf8f5] bg-[#1a6b3e] hover:bg-[#145631] border border-[#2db66f]/40 shadow-[0_2px_8px_rgba(26,107,62,0.25)] transition-all active:scale-[0.98]"
+                      className={`group relative inline-flex items-center justify-center gap-2.5 w-full py-3 px-6 rounded-full text-[11px] sm:text-xs ${
+                        isUrdu ? "font-urdu text-[11.5px] sm:text-[12.5px] leading-tight tracking-normal" : "font-sans tracking-[0.18em] uppercase font-semibold"
+                      } text-[#faf8f5] bg-[#1a6b3e] hover:bg-[#145631] border border-[#2db66f]/40 shadow-[0_2px_8px_rgba(26,107,62,0.25)] transition-all active:scale-[0.98]`}
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -661,23 +789,27 @@ export default function RSVPModal({
                       >
                         <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19.01L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67ZM8.53 7.33C8.37 7.33 8.1 7.39 7.87 7.64C7.65 7.89 7 8.5 7 9.71C7 10.93 7.89 12.1 8.01 12.27C8.14 12.44 9.76 14.94 12.24 16.01C12.83 16.27 13.28 16.42 13.64 16.53C14.23 16.72 14.77 16.69 15.2 16.63C15.68 16.56 16.67 16.03 16.88 15.45C17.09 14.87 17.09 14.38 17.03 14.27C16.97 14.17 16.81 14.11 16.56 13.99C16.31 13.86 15.09 13.26 14.86 13.18C14.63 13.1 14.47 13.06 14.31 13.3C14.15 13.55 13.67 14.11 13.53 14.27C13.38 14.44 13.24 14.46 12.99 14.34C12.74 14.21 11.94 13.95 10.99 13.11C10.25 12.45 9.75 11.64 9.61 11.39C9.46 11.14 9.59 11.01 9.72 10.88C9.83 10.77 9.97 10.59 10.1 10.45C10.22 10.3 10.26 10.18 10.34 10.01C10.42 9.85 10.38 9.71 10.32 9.58C10.26 9.46 9.76 8.24 9.55 7.74C9.35 7.26 9.14 7.33 8.99 7.32C8.84 7.31 8.68 7.33 8.53 7.33Z" />
                       </svg>
-                      Send to Hosts via WhatsApp
+                      {isUrdu ? "واٹس ایپ پر میزبان کو ارسال کریں" : "Send to Hosts via WhatsApp"}
                     </a>
 
                     <div className="flex gap-2 w-full pt-1">
                       <button
                         type="button"
                         onClick={handleReset}
-                        className="flex-1 py-2.5 px-3 rounded-full text-[10.5px] font-sans tracking-wider uppercase font-medium text-[#755f56] hover:text-[#231510] bg-[#2a1d17]/[0.035] hover:bg-[#2a1d17]/[0.07] border border-[#b59560]/35 transition-colors"
+                        className={`flex-1 py-2.5 px-3 rounded-full ${
+                          isUrdu ? "font-urdu text-[11px] leading-tight" : "text-[10.5px] font-sans tracking-wider uppercase font-medium"
+                        } text-[#755f56] hover:text-[#231510] bg-[#2a1d17]/[0.035] hover:bg-[#2a1d17]/[0.07] border border-[#b59560]/35 transition-colors`}
                       >
-                        Update Details
+                        {t.changeResponse}
                       </button>
                       <button
                         type="button"
                         onClick={onClose}
-                        className="flex-1 py-2.5 px-3 rounded-full text-[10.5px] font-sans tracking-wider uppercase font-semibold text-[#231510] hover:text-black bg-[#2a1d17]/[0.06] hover:bg-[#2a1d17]/[0.1] border border-[#b59560]/50 transition-colors shadow-2xs"
+                        className={`flex-1 py-2.5 px-3 rounded-full ${
+                          isUrdu ? "font-urdu text-[11px] leading-tight font-medium" : "text-[10.5px] font-sans tracking-wider uppercase font-semibold"
+                        } text-[#231510] hover:text-black bg-[#2a1d17]/[0.06] hover:bg-[#2a1d17]/[0.1] border border-[#b59560]/50 transition-colors shadow-2xs`}
                       >
-                        Done
+                        {isUrdu ? "مکمل" : "Done"}
                       </button>
                     </div>
                   </div>

@@ -3,6 +3,8 @@
 import React from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { invitationConfig } from "@/lib/invitation-config";
+import { useLanguage } from "@/lib/language-context";
+import { translations } from "@/lib/translations";
 
 interface HeroSectionProps {
   isOutro?: boolean;
@@ -98,12 +100,68 @@ function WritingText({
   );
 }
 
+/**
+ * Urdu Nastaliq inker:
+ * Each word fades & sharpens into the paper sequentially without splitting characters,
+ * ensuring complete Arabic/Urdu ligatures and Nastaliq connections are preserved.
+ */
+function WritingUrduText({
+  text,
+  startDelay,
+  className = "",
+  reducedMotion = false,
+}: {
+  text: string;
+  startDelay: number;
+  className?: string;
+  reducedMotion?: boolean;
+}) {
+  if (reducedMotion) {
+    return (
+      <span dir="rtl" className={`inline-block text-center ${className}`}>
+        {text}
+      </span>
+    );
+  }
+  const words = text.split(" ");
+  return (
+    <span
+      dir="rtl"
+      className={`inline-flex items-center justify-center gap-1.5 ${className}`}
+    >
+      {words.map((word, i) => (
+        <motion.span
+          key={i}
+          initial={{ opacity: 0, y: 3, filter: "blur(3px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{
+            delay: startDelay + i * 0.16,
+            duration: 0.5,
+            ease: "easeOut",
+          }}
+          className="inline-block"
+        >
+          {word}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
+
 export default function HeroSection({
   isOutro = false,
   isVisible = true,
 }: HeroSectionProps) {
   const shouldReduceMotion = useReducedMotion();
+  const { language } = useLanguage();
+  const isUrdu = language === "ur";
   const { couple } = invitationConfig;
+  const t = translations[language].hero;
+
+  const brideName = isUrdu ? t.bride : couple.bride;
+  const brideParents = isUrdu ? t.brideParents : (couple.brideParents || "");
+  const groomName = isUrdu ? t.groom : couple.groom;
+  const groomParents = isUrdu ? t.groomParents : (couple.groomParents || "");
 
   // Timeline starts immediately as the first frame of the first page background appears
   const BASE_DELAY = isVisible ? 0.08 : 9999;
@@ -115,6 +173,7 @@ export default function HeroSection({
 
   return (
     <motion.header
+      dir={isUrdu ? "rtl" : "ltr"}
       initial={{ opacity: 1 }}
       animate={
         isOutro
@@ -129,26 +188,52 @@ export default function HeroSection({
     >
       {/* Bride Name - Calligraphy Writing Animation (Perfectly centered on all devices) */}
       <h1
-        className="font-orange-avenue text-[clamp(1.45rem,4.8vw,2.35rem)] sm:text-[2.5rem] md:text-[2.85rem] leading-tight font-normal text-[#1e130f] tracking-normal drop-shadow-xs whitespace-nowrap w-full text-center flex justify-center items-center mx-auto"
-        style={{ fontFamily: "var(--font-orange-avenue), 'OrangeAvenue', var(--font-serif), serif" }}
+        className={`${
+          isUrdu
+            ? "font-urdu text-[clamp(1.5rem,4.8vw,2.15rem)] leading-[2.2] text-[#140b07] font-normal"
+            : "font-orange-avenue text-[clamp(1.45rem,4.8vw,2.35rem)] sm:text-[2.5rem] md:text-[2.85rem] leading-tight font-normal text-[#1e130f] tracking-normal drop-shadow-xs"
+        } whitespace-nowrap w-full text-center flex justify-center items-center mx-auto`}
+        style={!isUrdu ? { fontFamily: "var(--font-orange-avenue), 'OrangeAvenue', var(--font-serif), serif" } : undefined}
       >
-        <WritingText
-          text={couple.bride}
-          startDelay={BRIDE_NAME_START}
-          charSpeed={0.055}
-          reducedMotion={Boolean(shouldReduceMotion)}
-          nowrap
-        />
+        {isUrdu ? (
+          <WritingUrduText
+            text={brideName}
+            startDelay={BRIDE_NAME_START}
+            reducedMotion={Boolean(shouldReduceMotion)}
+          />
+        ) : (
+          <WritingText
+            text={brideName}
+            startDelay={BRIDE_NAME_START}
+            charSpeed={0.055}
+            reducedMotion={Boolean(shouldReduceMotion)}
+            nowrap
+          />
+        )}
       </h1>
 
       {/* Bride Parentage - Handwritten Italic Flow */}
-      <p className="font-serif italic text-[clamp(1.08rem,3.5vw,1.32rem)] sm:text-[1.12rem] font-medium text-[#3b2b25] mt-1.5 sm:mt-2 tracking-wide drop-shadow-2xs max-w-full leading-snug">
-        <WritingText
-          text={couple.brideParents || ""}
-          startDelay={BRIDE_PARENT_START}
-          charSpeed={0.026}
-          reducedMotion={Boolean(shouldReduceMotion)}
-        />
+      <p
+        className={`${
+          isUrdu
+            ? "font-urdu text-[clamp(0.74rem,2.3vw,0.88rem)] text-[#6b625d] mt-1 leading-[2.2]"
+            : "font-serif italic text-[clamp(1.08rem,3.5vw,1.32rem)] sm:text-[1.12rem] font-medium text-[#3b2b25] mt-1.5 sm:mt-2 tracking-wide drop-shadow-2xs leading-snug"
+        } max-w-full`}
+      >
+        {isUrdu ? (
+          <WritingUrduText
+            text={brideParents}
+            startDelay={BRIDE_PARENT_START}
+            reducedMotion={Boolean(shouldReduceMotion)}
+          />
+        ) : (
+          <WritingText
+            text={brideParents}
+            startDelay={BRIDE_PARENT_START}
+            charSpeed={0.026}
+            reducedMotion={Boolean(shouldReduceMotion)}
+          />
+        )}
       </p>
 
       {/* Decorated Ampersand with Animated Drawing Gold Flourishes */}
@@ -273,26 +358,52 @@ export default function HeroSection({
 
       {/* Groom Name - Calligraphy Writing Animation (Perfectly centered on all devices) */}
       <h2
-        className="font-orange-avenue text-[clamp(1.45rem,4.8vw,2.35rem)] sm:text-[2.5rem] md:text-[2.85rem] leading-tight font-normal text-[#1e130f] tracking-normal drop-shadow-xs whitespace-nowrap w-full text-center flex justify-center items-center mx-auto"
-        style={{ fontFamily: "var(--font-orange-avenue), 'OrangeAvenue', var(--font-serif), serif" }}
+        className={`${
+          isUrdu
+            ? "font-urdu text-[clamp(1.5rem,4.8vw,2.15rem)] leading-[2.2] text-[#140b07] font-normal"
+            : "font-orange-avenue text-[clamp(1.45rem,4.8vw,2.35rem)] sm:text-[2.5rem] md:text-[2.85rem] leading-tight font-normal text-[#1e130f] tracking-normal drop-shadow-xs"
+        } whitespace-nowrap w-full text-center flex justify-center items-center mx-auto`}
+        style={!isUrdu ? { fontFamily: "var(--font-orange-avenue), 'OrangeAvenue', var(--font-serif), serif" } : undefined}
       >
-        <WritingText
-          text={couple.groom}
-          startDelay={GROOM_NAME_START}
-          charSpeed={0.05}
-          reducedMotion={Boolean(shouldReduceMotion)}
-          nowrap
-        />
+        {isUrdu ? (
+          <WritingUrduText
+            text={groomName}
+            startDelay={GROOM_NAME_START}
+            reducedMotion={Boolean(shouldReduceMotion)}
+          />
+        ) : (
+          <WritingText
+            text={groomName}
+            startDelay={GROOM_NAME_START}
+            charSpeed={0.05}
+            reducedMotion={Boolean(shouldReduceMotion)}
+            nowrap
+          />
+        )}
       </h2>
 
       {/* Groom Parentage - Handwritten Italic Flow */}
-      <p className="font-serif italic text-[clamp(1.08rem,3.5vw,1.32rem)] sm:text-[1.12rem] font-medium text-[#3b2b25] mt-1.5 sm:mt-2 tracking-wide drop-shadow-2xs max-w-full leading-snug">
-        <WritingText
-          text={couple.groomParents || ""}
-          startDelay={GROOM_PARENT_START}
-          charSpeed={0.024}
-          reducedMotion={Boolean(shouldReduceMotion)}
-        />
+      <p
+        className={`${
+          isUrdu
+            ? "font-urdu text-[clamp(0.74rem,2.3vw,0.88rem)] text-[#6b625d] mt-1 leading-[2.2]"
+            : "font-serif italic text-[clamp(1.08rem,3.5vw,1.32rem)] sm:text-[1.12rem] font-medium text-[#3b2b25] mt-1.5 sm:mt-2 tracking-wide drop-shadow-2xs leading-snug"
+        } max-w-full`}
+      >
+        {isUrdu ? (
+          <WritingUrduText
+            text={groomParents}
+            startDelay={GROOM_PARENT_START}
+            reducedMotion={Boolean(shouldReduceMotion)}
+          />
+        ) : (
+          <WritingText
+            text={groomParents}
+            startDelay={GROOM_PARENT_START}
+            charSpeed={0.024}
+            reducedMotion={Boolean(shouldReduceMotion)}
+          />
+        )}
       </p>
     </motion.header>
   );
