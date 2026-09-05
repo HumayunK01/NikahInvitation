@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence, useInView, useReducedMotion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import { invitationConfig } from "@/lib/invitation-config";
 import DecorativeDivider from "@/components/ui/DecorativeDivider";
 
@@ -22,61 +22,33 @@ interface EventsSectionProps {
   isActive?: boolean;
 }
 
-export default function EventsSection({ isActive = true }: EventsSectionProps) {
+export default function EventsSection({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  isActive = true,
+}: EventsSectionProps) {
   const [activeTab, setActiveTab] = useState<TabId>("nikah");
   const { venue, weddingDate } = invitationConfig;
   const nikahEvent = invitationConfig.events[0];
 
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
-  const isInView = useInView(sectionRef, { once: true, amount: 0.15 });
-  const [hasTriggered, setHasTriggered] = useState(false);
-
-  useEffect(() => {
-    if (isActive || isInView) {
-      setHasTriggered(true);
-    }
-  }, [isActive, isInView]);
-
-  const isRevealed = Boolean(shouldReduceMotion || hasTriggered || isActive || isInView);
-
   return (
-    <div
-      ref={sectionRef}
-      className="flex flex-col items-center justify-center w-full h-full text-center px-4 select-none"
-    >
+    <div className="flex flex-col items-center justify-center w-full h-full text-center px-4 select-none">
       {/* 1. Header Section - Symmetrically centered in the middle */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-        transition={{ duration: 0.75, delay: 0.08, ease: [0.25, 0.1, 0.25, 1] }}
-        className="flex flex-col items-center justify-center text-center w-full"
-      >
+      <div className="flex flex-col items-center justify-center text-center w-full">
         <span className="font-sans text-[10px] sm:text-[11px] tracking-[0.32em] uppercase text-[#8c6f3d] font-semibold block mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]">
           THE NIKAH
         </span>
         <h2 className="font-serif text-[clamp(1.75rem,5.8vw,2.4rem)] text-[#231510] font-normal tracking-wide letterpress-text leading-tight">
           A Blessed Beginning
         </h2>
-      </motion.div>
+      </div>
 
       {/* Decorative Gold Hairline Divider */}
-      <motion.div
-        initial={{ opacity: 0, scaleX: 0 }}
-        animate={isRevealed ? { opacity: 1, scaleX: 1 } : { opacity: 0, scaleX: 0 }}
-        transition={{ duration: 0.65, delay: 0.22, ease: [0.25, 0.1, 0.25, 1] }}
-        className="my-1.5 origin-center flex justify-center w-full"
-      >
+      <div className="my-1.5 origin-center flex justify-center w-full">
         <DecorativeDivider variant="diamond" className="my-0" />
-      </motion.div>
+      </div>
 
       {/* 2. Embedded Navigation Pills: NIKAH | LOCATION */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-        transition={{ duration: 0.65, delay: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
-        className="flex items-center justify-center gap-3 my-1 no-scrollbar w-full"
-      >
+      <div className="flex items-center justify-center gap-3 my-1 no-scrollbar w-full">
         {TABS.map((tab) => {
           const isCurrent = activeTab === tab.id;
           return (
@@ -103,15 +75,10 @@ export default function EventsSection({ isActive = true }: EventsSectionProps) {
             </button>
           );
         })}
-      </motion.div>
+      </div>
 
       {/* 3. Active Tab Content - Symmetrically centered card with balanced dimensions */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-        transition={{ duration: 0.75, delay: 0.45, ease: [0.25, 0.1, 0.25, 1] }}
-        className="relative w-full max-w-[340px] sm:max-w-[390px] mx-auto min-h-[205px] sm:min-h-[215px] rounded-2xl border border-[#b59560]/35 bg-[#2a1d17]/[0.025] shadow-[inset_0_1.5px_3px_rgba(42,29,23,0.1),inset_0_-1px_1.5px_rgba(255,255,255,0.75),0_1px_1.5px_rgba(255,255,255,0.85)] flex flex-col items-center justify-center text-center mt-2 px-5 py-6 sm:px-6 sm:py-7 overflow-hidden"
-      >
+      <div className="relative w-full max-w-[340px] sm:max-w-[390px] mx-auto min-h-[205px] sm:min-h-[215px] rounded-2xl border border-[#b59560]/35 bg-[#2a1d17]/[0.025] shadow-[inset_0_1.5px_3px_rgba(42,29,23,0.1),inset_0_-1px_1.5px_rgba(255,255,255,0.75),0_1px_1.5px_rgba(255,255,255,0.85)] flex flex-col items-center justify-center text-center mt-2 px-5 py-6 sm:px-6 sm:py-7 overflow-hidden">
         {/* Inner concentric deboss hairline frame */}
         <span
           aria-hidden="true"
@@ -130,7 +97,7 @@ export default function EventsSection({ isActive = true }: EventsSectionProps) {
             >
               {/* Nikah icon above the title */}
               <Image
-                src="/assets/nikah.png"
+                src="/assets/nikah.webp"
                 alt=""
                 width={2000}
                 height={2000}
@@ -161,7 +128,7 @@ export default function EventsSection({ isActive = true }: EventsSectionProps) {
             >
               {/* Location icon above the title */}
               <Image
-                src="/assets/location.png"
+                src="/assets/location.webp"
                 alt=""
                 width={2000}
                 height={2000}
@@ -180,7 +147,7 @@ export default function EventsSection({ isActive = true }: EventsSectionProps) {
             </motion.div>
           )}
         </AnimatePresence>
-      </motion.div>
+      </div>
     </div>
   );
 }

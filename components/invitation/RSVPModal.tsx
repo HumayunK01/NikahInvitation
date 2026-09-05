@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, AnimatePresence } from "motion/react";
 import DecorativeDivider from "@/components/ui/DecorativeDivider";
@@ -26,19 +27,19 @@ const FAMILY_SIDE_OPTIONS = [
     id: "bride",
     label: "Bride's Side",
     subtitle: "Shaikh Family",
-    icon: "/assets/bride.png",
+    icon: "/assets/bride.webp",
   },
   {
     id: "groom",
     label: "Groom's Side",
     subtitle: "Beg Family",
-    icon: "/assets/groom.png",
+    icon: "/assets/groom.webp",
   },
   {
     id: "both",
     label: "Both / Dear Friends",
     subtitle: "Blessing both families",
-    icon: "/assets/friends.png",
+    icon: "/assets/friends.webp",
   },
 ];
 
@@ -47,13 +48,13 @@ const ATTENDANCE_OPTIONS = [
     id: "yes",
     label: "Insha'Allah, Joyfully Attending",
     subtitle: "We will be there to celebrate with you",
-    icon: "/assets/dua.png",
+    icon: "/assets/dua.webp",
   },
   {
     id: "no",
     label: "Warm Wishes from Afar",
     subtitle: "Unable to attend, but keeping you in our Duas",
-    icon: "/assets/afar.png",
+    icon: "/assets/afar.webp",
   },
 ];
 
@@ -68,8 +69,13 @@ export default function RSVPModal({
   const [attending, setAttending] = useState<string>("");
   const [guestName, setGuestName] = useState<string>("");
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
-  const [nameError, setNameError] = useState<string>("" );
+  const [nameError, setNameError] = useState<string>("");
   const [confettiTrigger, setConfettiTrigger] = useState<number>(0);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Load existing response if available and trigger confetti on open if already submitted
   useEffect(() => {
@@ -192,25 +198,27 @@ export default function RSVPModal({
       : `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
   };
 
-  if (!isOpen) return null;
+  if (!mounted) return null;
 
-  return (
+  return createPortal(
     <AnimatePresence>
-      <div
-        role="dialog"
-        aria-modal="true"
-        onKeyDown={(e) => e.stopPropagation()}
-        onWheel={(e) => e.stopPropagation()}
-        className="fixed inset-0 z-50 flex items-center justify-center px-3 sm:px-4 py-4 overflow-y-auto select-none"
-      >
-        {/* Backdrop: warm atmospheric espresso shadow with soft gold glow */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="fixed inset-0 bg-[#120a06]/75 backdrop-blur-md transition-opacity"
-        />
+      {isOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onKeyDown={(e) => e.stopPropagation()}
+          onWheel={(e) => e.stopPropagation()}
+          onTouchMove={(e) => e.stopPropagation()}
+          className="fixed inset-0 z-[99999] flex items-center justify-center px-3 sm:px-4 py-4 overflow-y-auto select-none"
+        >
+          {/* Backdrop: warm atmospheric espresso shadow with soft gold glow */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-[#120a06]/80 backdrop-blur-md transition-opacity"
+          />
 
         {/* Shimmering Golden Confetti Celebration (bursts every time JazakAllahu Khayran screen is shown) */}
         {isSubmitted && (
@@ -228,7 +236,7 @@ export default function RSVPModal({
           {/* Authentic cotton paper texture backdrop */}
           <div className="absolute inset-0 pointer-events-none z-0">
             <Image
-              src="/assets/page.png"
+              src="/assets/page.webp"
               alt="Stationery Card Texture"
               fill
               quality={90}
@@ -679,6 +687,8 @@ export default function RSVPModal({
           </div>
         </motion.div>
       </div>
-    </AnimatePresence>
-  );
+    )}
+  </AnimatePresence>,
+  document.body
+);
 }

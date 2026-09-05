@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import React, { useState, useEffect } from "react";
 import DecorativeDivider from "@/components/ui/DecorativeDivider";
 import { invitationConfig } from "@/lib/invitation-config";
 
@@ -34,20 +33,12 @@ function calculateTimeLeft(): TimeLeft {
   };
 }
 
-export default function ClosingSection({ isActive = true }: ClosingSectionProps) {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
-  const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
-  const [hasTriggered, setHasTriggered] = useState(false);
-
+export default function ClosingSection({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  isActive = true,
+}: ClosingSectionProps) {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(calculateTimeLeft);
   const [hasMounted, setHasMounted] = useState(false);
-
-  useEffect(() => {
-    if (isActive || isInView) {
-      setHasTriggered(true);
-    }
-  }, [isActive, isInView]);
 
   useEffect(() => {
     setHasMounted(true);
@@ -60,8 +51,6 @@ export default function ClosingSection({ isActive = true }: ClosingSectionProps)
     return () => clearInterval(timer);
   }, []);
 
-  const isRevealed = Boolean(shouldReduceMotion || hasTriggered || isActive || isInView);
-
   const countdownItems = [
     { label: "DAYS", value: timeLeft.days },
     { label: "HOURS", value: timeLeft.hours },
@@ -70,18 +59,10 @@ export default function ClosingSection({ isActive = true }: ClosingSectionProps)
   ];
 
   return (
-    <div
-      ref={sectionRef}
-      className="flex flex-col items-center justify-center w-full text-center px-4 select-none"
-    >
+    <div className="flex flex-col items-center justify-center w-full text-center px-4 select-none">
       <div className="flex flex-col items-center justify-center w-full max-w-[360px] sm:max-w-[420px] mx-auto">
         {/* Header - Styled consistently with other sections */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-          transition={{ duration: 0.75, delay: 0.08, ease: [0.25, 0.1, 0.25, 1] }}
-          className="flex flex-col items-center justify-center text-center w-full"
-        >
+        <div className="flex flex-col items-center justify-center text-center w-full">
           <span className="font-sans text-[10px] sm:text-[11px] tracking-[0.32em] uppercase text-[#8c6f3d] font-semibold block mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]">
             COUNTING THE MOMENTS
           </span>
@@ -89,15 +70,10 @@ export default function ClosingSection({ isActive = true }: ClosingSectionProps)
             Until the Blessed Day
           </h2>
           <DecorativeDivider variant="diamond" className="my-2.5 origin-center" />
-        </motion.div>
+        </div>
 
         {/* 4 Countdown Containers with Signature Debossed Stationery Styling */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 12 }}
-          animate={isRevealed ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.96, y: 12 }}
-          transition={{ duration: 0.75, delay: 0.18, ease: [0.25, 0.1, 0.25, 1] }}
-          className="w-full flex justify-center mt-3"
-        >
+        <div className="w-full flex justify-center mt-3">
           <div className="grid grid-cols-4 gap-2 sm:gap-3 w-full max-w-[325px] sm:max-w-[370px]">
             {countdownItems.map((item) => (
               <div
@@ -122,16 +98,10 @@ export default function ClosingSection({ isActive = true }: ClosingSectionProps)
               </div>
             ))}
           </div>
-        </motion.div>
+        </div>
 
         {/* Footer: With Best Compliments From */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-          transition={{ duration: 0.75, delay: 0.28, ease: [0.25, 0.1, 0.25, 1] }}
-          className="mt-12 sm:mt-16 flex flex-col items-center justify-center text-center w-full max-w-[325px] sm:max-w-[370px]"
-        >
-
+        <div className="mt-12 sm:mt-16 flex flex-col items-center justify-center text-center w-full max-w-[325px] sm:max-w-[370px]">
           <span className="font-sans text-[9px] sm:text-[9.5px] tracking-[0.28em] uppercase text-[#8c6f3d] font-semibold block mb-1 drop-shadow-[0_0.5px_0.5px_rgba(255,255,255,0.8)]">
             WITH BEST COMPLIMENTS FROM
           </span>
@@ -139,7 +109,7 @@ export default function ClosingSection({ isActive = true }: ClosingSectionProps)
           <p className="font-serif italic text-sm sm:text-base text-[#231510] font-medium tracking-wide paper-ink-text leading-snug">
             {invitationConfig.closing.complimentsFrom || "Near & Dear Ones, Relatives & Friends"}
           </p>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

@@ -127,6 +127,8 @@ export default function EnvelopeIntro({
       {/* 1. Forward Opening Video: Sealed envelope -> Flap opens & card reveals */}
       <video
         ref={openVideoRef}
+        width={1080}
+        height={1920}
         src={invitationConfig.assets.envelopeVideo}
         poster={invitationConfig.assets.envelopePoster}
         playsInline
@@ -145,6 +147,8 @@ export default function EnvelopeIntro({
       {/* 2. Reverse Closing Video: Open envelope -> Flap folds down & seals shut */}
       <video
         ref={closeVideoRef}
+        width={1080}
+        height={1920}
         src={
           invitationConfig.assets.envelopeCloseVideo ||
           "/assets/envelope_close.mp4"

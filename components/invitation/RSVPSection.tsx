@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import React, { useState, useEffect } from "react";
 import { invitationConfig } from "@/lib/invitation-config";
 import DecorativeDivider from "@/components/ui/DecorativeDivider";
 import RSVPModal, { RSVPData } from "./RSVPModal";
@@ -9,22 +8,22 @@ import RSVPModal, { RSVPData } from "./RSVPModal";
 interface RSVPSectionProps {
   isActive?: boolean;
   whatsappNumber?: string;
+  onModalToggle?: (isOpen: boolean) => void;
 }
 
-export default function RSVPSection({ isActive = true, whatsappNumber }: RSVPSectionProps) {
+export default function RSVPSection({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  isActive = true,
+  whatsappNumber,
+  onModalToggle,
+}: RSVPSectionProps) {
   const { rsvp } = invitationConfig;
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
-  const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
-  const [hasTriggered, setHasTriggered] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [savedResponse, setSavedResponse] = useState<RSVPData | null>(null);
 
   useEffect(() => {
-    if (isActive || isInView) {
-      setHasTriggered(true);
-    }
-  }, [isActive, isInView]);
+    onModalToggle?.(isModalOpen);
+  }, [isModalOpen, onModalToggle]);
 
   const loadSavedResponse = () => {
     try {
@@ -41,48 +40,28 @@ export default function RSVPSection({ isActive = true, whatsappNumber }: RSVPSec
     loadSavedResponse();
   }, []);
 
-  const isRevealed = Boolean(shouldReduceMotion || hasTriggered || isActive || isInView);
-
   if (!rsvp.enabled) return null;
 
   return (
     <>
-      <div
-        ref={sectionRef}
-        className="flex flex-col items-center justify-center w-full h-full text-center px-4 select-none"
-      >
+      <div className="flex flex-col items-center justify-center w-full h-full text-center px-4 select-none">
         {/* 1. Header Section - Symmetrically centered matching previous sections */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-          transition={{ duration: 0.75, delay: 0.08, ease: [0.25, 0.1, 0.25, 1] }}
-          className="flex flex-col items-center justify-center text-center w-full"
-        >
+        <div className="flex flex-col items-center justify-center text-center w-full">
           <span className="font-sans text-[10px] sm:text-[11px] tracking-[0.32em] uppercase text-[#8c6f3d] font-semibold block mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]">
             YOUR RESPONSE
           </span>
           <h2 className="font-serif text-[clamp(1.75rem,5.8vw,2.4rem)] text-[#231510] font-normal tracking-wide letterpress-text leading-tight">
             Kindly Respond
           </h2>
-        </motion.div>
+        </div>
 
         {/* Decorative Gold Hairline Divider */}
-        <motion.div
-          initial={{ opacity: 0, scaleX: 0 }}
-          animate={isRevealed ? { opacity: 1, scaleX: 1 } : { opacity: 0, scaleX: 0 }}
-          transition={{ duration: 0.65, delay: 0.22, ease: [0.25, 0.1, 0.25, 1] }}
-          className="my-3 origin-center flex justify-center w-full"
-        >
+        <div className="my-3 origin-center flex justify-center w-full">
           <DecorativeDivider variant="diamond" className="my-0" />
-        </motion.div>
+        </div>
 
         {/* 2. Embedded Stationery Cartouche Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-          transition={{ duration: 0.75, delay: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
-          className="relative w-full max-w-[340px] sm:max-w-[390px] mx-auto rounded-2xl border border-[#b59560]/35 bg-[#2a1d17]/[0.025] shadow-[inset_0_1.5px_3px_rgba(42,29,23,0.1),inset_0_-1px_1.5px_rgba(255,255,255,0.75),0_1px_1.5px_rgba(255,255,255,0.85)] flex flex-col items-center justify-center text-center mt-2 px-5 py-6 sm:px-6 sm:py-7 overflow-hidden"
-        >
+        <div className="relative w-full max-w-[340px] sm:max-w-[390px] mx-auto rounded-2xl border border-[#b59560]/35 bg-[#2a1d17]/[0.025] shadow-[inset_0_1.5px_3px_rgba(42,29,23,0.1),inset_0_-1px_1.5px_rgba(255,255,255,0.75),0_1px_1.5px_rgba(255,255,255,0.85)] flex flex-col items-center justify-center text-center mt-2 px-5 py-6 sm:px-6 sm:py-7 overflow-hidden">
           {/* Inner concentric deboss hairline frame */}
           <span
             aria-hidden="true"
@@ -133,11 +112,7 @@ export default function RSVPSection({ isActive = true, whatsappNumber }: RSVPSec
 
           {/* Already Responded Subtle Badge */}
           {savedResponse && (
-            <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-3 flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-sans tracking-wide text-[#3f6344]"
-            >
+            <div className="mt-3 flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-sans tracking-wide text-[#3f6344]">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="12"
@@ -154,9 +129,9 @@ export default function RSVPSection({ isActive = true, whatsappNumber }: RSVPSec
               <span>
                 Response received for <strong>{savedResponse.guestName}</strong>
               </span>
-            </motion.div>
+            </div>
           )}
-        </motion.div>
+        </div>
       </div>
 
       {/* Accessible Interactive RSVP Modal */}

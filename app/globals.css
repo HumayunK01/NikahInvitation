@@ -134,22 +134,19 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
-/* Mobile High-DPR Crisp Media Rendering.
-   NOTE: intentionally kept lightweight — no `will-change`, no forced GPU layer
-   promotion (translate3d) and no `image-rendering` overrides here. Promoting
-   every image/video to its own compositor layer starves mobile GPUs of texture
-   memory and makes the page-glide scroll janky. Playing videos are promoted by
-   the browser automatically, and the `video` rule below keeps its hint. */
+/* High-DPI Crisp Media Rendering:
+   Avoid forcing 3D transforms (translateZ/translate3d) or backface-visibility:hidden
+   on video elements. On mobile WebKit (Safari / Chrome iOS), intermediate
+   3D transform buffers are often rasterized at 1x CSS resolution, which causes
+   high-definition (1080p) videos to appear blurry on 2x/3x Retina screens. */
 .crisp-media {
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
+  image-rendering: -webkit-optimize-contrast;
 }
 
 video {
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
+  -webkit-transform: none;
+  transform: none;
+  isolation: isolate;
 }
 
 /* ---------- Mobile performance guards (below the `sm` breakpoint) ----------

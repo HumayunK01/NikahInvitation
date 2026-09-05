@@ -33,6 +33,21 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const activeSlideRef = useRef(0);
   const lenisRef = useRef<Lenis | null>(null);
+  const isResettingRef = useRef(false);
+  const scrollAnimRef = useRef<number | null>(null);
+
+  const [isRSVPModalOpen, setIsRSVPModalOpen] = useState(false);
+  const isRSVPModalOpenRef = useRef(false);
+
+  // Synchronize isRSVPModalOpen and lock Lenis scrolling when modal is active
+  useEffect(() => {
+    isRSVPModalOpenRef.current = isRSVPModalOpen;
+    if (isRSVPModalOpen) {
+      lenisRef.current?.stop();
+    } else {
+      lenisRef.current?.start();
+    }
+  }, [isRSVPModalOpen]);
 
   const [isVideoIntroEnded, setIsVideoIntroEnded] = useState(false);
   const introVideoRef = useRef<HTMLVideoElement>(null);
@@ -43,6 +58,20 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
   useEffect(() => {
     activeSlideRef.current = activeSlide;
   }, [activeSlide]);
+
+  // Keep isResettingRef synchronized
+  useEffect(() => {
+    isResettingRef.current = isResetting;
+  }, [isResetting]);
+
+  // Clean up scroll animation on unmount
+  useEffect(() => {
+    return () => {
+      if (scrollAnimRef.current) {
+        cancelAnimationFrame(scrollAnimRef.current);
+      }
+    };
+  }, []);
 
   // Track active slide based on actual scroll position for video playback and animations
   const handleScroll = useCallback(() => {
@@ -55,11 +84,12 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
     }
   }, []);
 
-  // Orchestrated reset: scroll back to top -> first page outro -> envelope closing
+  // Orchestrated reset: scroll all the way back to top -> first page outro animation -> envelope closing animation
   const handleResetEnvelope = useCallback(() => {
-    if (isResetting || isClosing) return;
+    if (isResettingRef.current || isClosing) return;
 
     setIsResetting(true);
+    isResettingRef.current = true;
 
     const triggerOutroAndClose = () => {
       setIsFirstPageOutro(true);
@@ -70,7 +100,12 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
 
       if (outroVideoRef.current) {
         outroVideoRef.current.currentTime = 0;
-        outroVideoRef.current.play().catch(() => {});
+        const playPromise = outroVideoRef.current.play();
+        if (playPromise !== undefined) {
+          playPromise.catch((err) => {
+            console.warn("Outro video playback error:", err);
+          });
+        }
       }
 
       // Duration of firstpage_outro.mp4 is 1.79s
@@ -78,29 +113,79 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
       setTimeout(() => {
         setIsClosing(true);
         setIsResetting(false);
+        isResettingRef.current = false;
       }, 1500);
     };
 
-    if (scrollContainerRef.current && scrollContainerRef.current.scrollTop > 10) {
-      if (lenisRef.current) {
-        lenisRef.current.scrollTo(0, { duration: 0.65 });
-      } else {
-        scrollContainerRef.current.scrollTo({ top: 0, behavior: "smooth" });
-      }
-      setTimeout(() => {
-        triggerOutroAndClose();
-      }, 650);
-    } else {
+    const container = scrollContainerRef.current;
+    if (!container) {
       triggerOutroAndClose();
+      return;
     }
-  }, [isResetting, isClosing]);
+
+    const startY = container.scrollTop;
+
+    // If already at or very near the top (Slide 0)
+    if (startY <= 8) {
+      container.scrollTop = 0;
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { immediate: true });
+      }
+      setActiveSlide(0);
+      setTargetSlide(0);
+      triggerOutroAndClose();
+      return;
+    }
+
+    // High-performance smooth scroll all the way back to the top
+    // Scales dynamically with scroll distance (e.g. 500ms to 950ms)
+    const scrollDuration = Math.min(950, Math.max(500, startY * 0.22));
+    const startTime = performance.now();
+
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    if (scrollAnimRef.current) {
+      cancelAnimationFrame(scrollAnimRef.current);
+    }
+
+    const scrollStep = (currentTime: number) => {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(1, elapsed / scrollDuration);
+      const eased = easeInOutCubic(progress);
+      const newY = Math.round(startY * (1 - eased));
+
+      container.scrollTop = newY;
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(newY, { immediate: true });
+      }
+
+      if (progress < 1) {
+        scrollAnimRef.current = requestAnimationFrame(scrollStep);
+      } else {
+        scrollAnimRef.current = null;
+        container.scrollTop = 0;
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(0, { immediate: true });
+        }
+        setActiveSlide(0);
+        setTargetSlide(0);
+
+        // Pause briefly (~100ms) so the viewer clearly perceives the top hero slide before outro commences
+        setTimeout(() => {
+          triggerOutroAndClose();
+        }, 100);
+      }
+    };
+
+    scrollAnimRef.current = requestAnimationFrame(scrollStep);
+  }, [isClosing]);
 
   // Manage first page background video playback
   useEffect(() => {
     if (
       !isEnvelopeOpen ||
       isClosing ||
-      isResetting ||
       isFirstPageOutro ||
       activeSlide !== 0
     ) {
@@ -114,7 +199,7 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
     } else {
       loopVideoRef.current?.play().catch(() => {});
     }
-  }, [isEnvelopeOpen, activeSlide, isVideoIntroEnded]);
+  }, [isEnvelopeOpen, activeSlide, isVideoIntroEnded, isClosing, isFirstPageOutro]);
 
   // When intro video approaches completion (frame 55 / ~2.2s), hand over to seamless loop video
   const handleIntroTimeUpdate = () => {
@@ -139,7 +224,7 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
   // Initialize Lenis smooth scrolling on the invitation scroll container
   // syncTouch: false ensures mobile devices use native GPU/hardware compositor for touch (0% GPU/CPU overhead)
   useEffect(() => {
-    if (!isEnvelopeOpen || isClosing || isResetting || !scrollContainerRef.current) return;
+    if (!isEnvelopeOpen || isClosing || !scrollContainerRef.current) return;
     const container = scrollContainerRef.current;
 
     const lenis = new Lenis({
@@ -183,11 +268,11 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [isEnvelopeOpen, isClosing, isResetting]);
+  }, [isEnvelopeOpen, isClosing]);
 
   // Controlled transition between Page 1 and Page 2; normal smooth scroll from Page 2 onwards
   useEffect(() => {
-    if (!isEnvelopeOpen || isClosing || isResetting || !scrollContainerRef.current) return;
+    if (!isEnvelopeOpen || isClosing || !scrollContainerRef.current) return;
     const container = scrollContainerRef.current;
 
     let touchStartY = 0;
@@ -213,7 +298,7 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
     };
 
     const handleWheel = (e: WheelEvent) => {
-      if (isTransitioning) {
+      if (isTransitioning || isResettingRef.current || isRSVPModalOpenRef.current) {
         e.preventDefault();
         return;
       }
@@ -244,7 +329,7 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
     };
 
     const handleTouchMove = (e: TouchEvent) => {
-      if (isTransitioning) {
+      if (isTransitioning || isResettingRef.current || isRSVPModalOpenRef.current) {
         e.preventDefault();
         return;
       }
@@ -265,7 +350,7 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
     };
 
     const handleTouchEnd = (e: TouchEvent) => {
-      if (isTransitioning) return;
+      if (isTransitioning || isResettingRef.current || isRSVPModalOpenRef.current) return;
       const deltaY = touchStartY - e.changedTouches[0].clientY;
       const clientHeight = container.clientHeight;
 
@@ -301,13 +386,18 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
       container.removeEventListener("touchmove", handleTouchMove);
       container.removeEventListener("touchend", handleTouchEnd);
     };
-  }, [isEnvelopeOpen, isClosing, isResetting]);
+  }, [isEnvelopeOpen, isClosing]);
 
   // Keyboard navigation handler: full page between 1 and 2, smooth scrolling onwards
   useEffect(() => {
-    if (!isEnvelopeOpen || isClosing || isResetting) return;
+    if (!isEnvelopeOpen || isClosing) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isResettingRef.current || isRSVPModalOpenRef.current) {
+        e.preventDefault();
+        return;
+      }
+
       // Ignore keyboard navigation if user is typing in an input/textarea or if a modal is open
       const target = e.target as HTMLElement | null;
       if (
@@ -364,12 +454,12 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isEnvelopeOpen, isClosing, isResetting]);
+  }, [isEnvelopeOpen, isClosing]);
 
   return (
     <div className="h-[100dvh] max-h-[100dvh] w-full flex items-center justify-center desktop-ambient-bg overflow-hidden select-none">
       {/* Floating Replay Envelope Button (top-left, visible after envelope opens) */}
-      {isEnvelopeOpen && !isClosing && !isResetting && (
+      {isEnvelopeOpen && !isClosing && !isResetting && !isRSVPModalOpen && (
         <button
           type="button"
           onClick={handleResetEnvelope}
@@ -413,8 +503,10 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
           <div
             ref={scrollContainerRef}
             onScroll={handleScroll}
-            className="relative w-full h-full overflow-y-auto no-scrollbar [overscroll-behavior:contain]"
-            style={{ WebkitOverflowScrolling: "touch" }}
+            className={`relative w-full h-full ${
+              isRSVPModalOpen ? "overflow-hidden" : "overflow-y-auto"
+            } no-scrollbar [overscroll-behavior:contain]`}
+            style={{ WebkitOverflowScrolling: isRSVPModalOpen ? "auto" : "touch" }}
           >
             {/* Slide 0: First Page (Hero with Custom Animated Floral Video Background - Pinned so Slide 1 slides on top of it) */}
             <section
@@ -426,13 +518,15 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
                 {/* Intro Video: Couple rises up smoothly (0s to ~2.2s) */}
                 <video
                   ref={introVideoRef}
+                  width={1080}
+                  height={1920}
                   src={
                     invitationConfig.assets.firstPageIntroVideo ||
                     "/assets/firstpage_intro.mp4"
                   }
                   poster={
                     invitationConfig.assets.firstPagePoster ||
-                    "/assets/firstpage-frames/frame-001.jpg"
+                    "/assets/firstpage_poster.jpg"
                   }
                   muted
                   playsInline
@@ -441,7 +535,7 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
                   disableRemotePlayback
                   onTimeUpdate={handleIntroTimeUpdate}
                   onEnded={handleIntroEnded}
-                  className={`absolute inset-0 w-full h-full object-cover crisp-media transition-opacity duration-500 ease-in-out ${
+                  className={`absolute inset-0 w-full h-full min-h-full object-cover crisp-media transition-opacity duration-500 ease-in-out ${
                     isVideoIntroEnded || isFirstPageOutro
                       ? "opacity-0 pointer-events-none"
                       : "opacity-100"
@@ -451,6 +545,8 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
                 {/* Seamless Loop Video: Couple waving & butterflies fluttering */}
                 <video
                   ref={loopVideoRef}
+                  width={1080}
+                  height={1920}
                   src={
                     invitationConfig.assets.firstPageLoopVideo ||
                     "/assets/firstpage_loop.mp4"
@@ -461,7 +557,7 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
                   preload="auto"
                   disablePictureInPicture
                   disableRemotePlayback
-                  className={`absolute inset-0 w-full h-full object-cover crisp-media transition-opacity duration-500 ease-in-out ${
+                  className={`absolute inset-0 w-full h-full min-h-full object-cover crisp-media transition-opacity duration-500 ease-in-out ${
                     isVideoIntroEnded && !isFirstPageOutro
                       ? "opacity-100"
                       : "opacity-0 pointer-events-none"
@@ -471,6 +567,8 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
                 {/* Outro Video: Couple sinks back down smoothly behind flowers */}
                 <video
                   ref={outroVideoRef}
+                  width={1080}
+                  height={1920}
                   src={
                     invitationConfig.assets.firstPageOutroVideo ||
                     "/assets/firstpage_outro.mp4"
@@ -480,7 +578,7 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
                   preload="auto"
                   disablePictureInPicture
                   disableRemotePlayback
-                  className={`absolute inset-0 w-full h-full object-cover crisp-media transition-opacity duration-300 ease-in-out ${
+                  className={`absolute inset-0 w-full h-full min-h-full object-cover crisp-media transition-opacity duration-300 ease-in-out ${
                     isFirstPageOutro
                       ? "opacity-100"
                       : "opacity-0 pointer-events-none"
@@ -498,12 +596,12 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
               </div>
             </section>
 
-            {/* Slide 1: Formal Invitation Card (Second Page with background.png - Glides ON TOP of Slide 0) */}
+            {/* Slide 1: Formal Invitation Card (Second Page with background.webp - Glides ON TOP of Slide 0) */}
             <section
               data-slide-index="1"
               className="relative z-10 w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
             >
-              <StationeryBackdrop src="/assets/background.png" priority />
+              <StationeryBackdrop src="/assets/background.webp" priority />
               <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-10 pb-10 px-4 sm:px-6">
                 <FormalInvitationSection isActive={targetSlide >= 1 || activeSlide >= 1} />
               </div>
@@ -514,54 +612,55 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
               data-slide-index="2"
               className="relative w-full shrink-0 overflow-hidden flex flex-col justify-center items-center py-12 sm:py-16"
             >
-              <StationeryBackdrop src="/assets/page.png" priority />
+              <StationeryBackdrop src="/assets/page.webp" priority />
               <div className="relative z-10 w-full flex flex-col justify-center items-center px-4 sm:px-6">
                 <DateSection isActive={targetSlide >= 2 || activeSlide >= 2} />
               </div>
             </section>
 
-            {/* Slide 3: Events Section (The Nikah - with background.png matching Page 2) */}
+            {/* Slide 3: Events Section (The Nikah - with background.webp matching Page 2) */}
             <section
               data-slide-index="3"
               className="relative w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
             >
-              <StationeryBackdrop src="/assets/background.png" />
+              <StationeryBackdrop src="/assets/background.webp" />
               <div className="relative z-10 w-full h-full flex flex-col justify-center items-center px-4 sm:px-6">
                 <EventsSection isActive={targetSlide >= 3 || activeSlide >= 3} />
               </div>
             </section>
 
-            {/* Slide 4: Venue Section (with page.png) - only uses required height */}
+            {/* Slide 4: Venue Section (with page.webp) - only uses required height */}
             <section
               data-slide-index="4"
               className="relative w-full shrink-0 overflow-hidden flex flex-col justify-center items-center py-16 sm:py-24"
             >
-              <StationeryBackdrop src="/assets/page.png" />
+              <StationeryBackdrop src="/assets/page.webp" />
               <div className="relative z-10 w-full flex flex-col justify-center items-center px-4 sm:px-6">
                 <VenueSection isActive={targetSlide >= 4 || activeSlide >= 4} />
               </div>
             </section>
 
-            {/* Slide 5: RSVP Section (with background.png matching Page 2 & Page 4) */}
+            {/* Slide 5: RSVP Section (with background.webp matching Page 2 & Page 4) */}
             <section
               data-slide-index="5"
               className="relative w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
             >
-              <StationeryBackdrop src="/assets/background.png" />
+              <StationeryBackdrop src="/assets/background.webp" />
               <div className="relative z-10 w-full h-full flex flex-col justify-center items-center px-4 sm:px-6">
                 <RSVPSection
                   isActive={targetSlide >= 5 || activeSlide >= 5}
                   whatsappNumber={whatsappNumber}
+                  onModalToggle={setIsRSVPModalOpen}
                 />
               </div>
             </section>
 
-            {/* Slide 6: Countdown & Closing Section (with page.png, height as per need) */}
+            {/* Slide 6: Countdown & Closing Section (with page.webp, height as per need) */}
             <section
               data-slide-index="6"
               className="relative w-full shrink-0 overflow-hidden flex flex-col justify-center items-center py-14 sm:py-20 min-h-fit"
             >
-              <StationeryBackdrop src="/assets/page.png" />
+              <StationeryBackdrop src="/assets/page.webp" />
               <div className="relative z-10 w-full flex flex-col justify-center items-center px-4 sm:px-6">
                 <ClosingSection isActive={targetSlide >= 6 || activeSlide >= 6} />
               </div>
@@ -600,6 +699,11 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
                   setIsClosing(false);
                   setIsEnvelopeOpen(false);
                   setIsResetting(false);
+                  isResettingRef.current = false;
+                  if (scrollAnimRef.current) {
+                    cancelAnimationFrame(scrollAnimRef.current);
+                    scrollAnimRef.current = null;
+                  }
                   setIsFirstPageOutro(false);
                   setIsVideoIntroEnded(false);
                   if (introVideoRef.current) {

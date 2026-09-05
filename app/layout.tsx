@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/assets/envelope.png",
+        url: "/assets/envelope.webp",
         width: 1200,
         height: 630,
         alt: `${invitationConfig.couple.bride} & ${invitationConfig.couple.groom} Wedding Invitation`,
