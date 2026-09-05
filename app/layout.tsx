@@ -59,7 +59,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${cormorant.variable} ${montserrat.variable} ${arabicFont.variable}`}>
-      <body className="min-h-screen antialiased bg-[#1a1615] text-[#342621]">
+      <body className="min-h-[100dvh] h-[100dvh] overflow-hidden antialiased bg-[#1a1615] text-[#342621]">
         {children}
       </body>
     </html>

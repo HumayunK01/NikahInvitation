@@ -293,12 +293,12 @@ export default function InvitationShell() {
           onClick={handleResetEnvelope}
           aria-label="Close and reset envelope"
           style={{ top: "max(14px, env(safe-area-inset-top, 14px))" }}
-          className="fixed left-3 sm:left-4 z-40 flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#2a2422]/70 hover:bg-[#2a2422]/85 backdrop-blur-md border border-[#b59560]/40 text-[#eaddcf] transition-all duration-300 focus:outline-none focus:ring-1 focus:ring-[#b59560]/50 shadow-md active:scale-95 text-xs font-serif tracking-wider"
+          className="fixed left-3 sm:left-4 z-[100] p-2.5 rounded-full bg-[#2a2422]/70 hover:bg-[#2a2422]/85 backdrop-blur-md border border-[#b59560]/40 text-[#eaddcf] transition-all duration-300 focus:outline-none focus:ring-1 focus:ring-[#b59560]/50 shadow-md active:scale-95"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="14"
-            height="14"
+            width="18"
+            height="18"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -309,9 +309,6 @@ export default function InvitationShell() {
             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
             <path d="M3 3v5h5" />
           </svg>
-          <span className="hidden sm:inline text-[10px] uppercase tracking-widest text-[#d9ba8f]">
-            Envelope
-          </span>
         </button>
       )}
 

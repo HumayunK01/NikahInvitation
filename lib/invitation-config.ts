@@ -119,7 +119,7 @@ export const invitationConfig: InvitationConfig = {
       "“And among His signs is that He created for you spouses from among yourselves so that you may find tranquility in them; and He placed between you affection and mercy.”",
     quranAyahCitation: "— Qur’an 30:21",
     gratitudeNote: "With hearts full of gratitude to Allah ﷻ,",
-    hosts: "Mrs. Farhana Farooqui & Family",
+    hosts: "Ms. Farhana Farooqui & Family",
     invitationNote:
       "invite you to share in the joy and blessings of the Nikah of their beloved daughter",
     brideName: "Shaikh Iqra",

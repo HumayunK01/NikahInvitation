@@ -112,7 +112,7 @@ export default function HeroSection({
       className="flex flex-col items-center justify-center w-full text-center px-4 sm:px-6 select-none"
     >
       {/* Bride Name - Calligraphy Writing Animation */}
-      <h1 className="font-serif text-[clamp(2.35rem,7.8vw,3.6rem)] leading-tight font-semibold text-[#1e130f] tracking-wide drop-shadow-xs">
+      <h1 className="font-serif text-[clamp(2.35rem,7.8vw,3.6rem)] sm:text-[2.7rem] leading-tight font-semibold text-[#1e130f] tracking-wide drop-shadow-xs">
         <WritingText
           text={couple.bride}
           startDelay={BRIDE_NAME_START}
@@ -122,7 +122,7 @@ export default function HeroSection({
       </h1>
 
       {/* Bride Parentage - Handwritten Italic Flow */}
-      <p className="font-serif italic text-[clamp(1.08rem,3.5vw,1.32rem)] font-medium text-[#3b2b25] mt-1.5 sm:mt-2 tracking-wide drop-shadow-2xs max-w-full leading-snug">
+      <p className="font-serif italic text-[clamp(1.08rem,3.5vw,1.32rem)] sm:text-[1.12rem] font-medium text-[#3b2b25] mt-1.5 sm:mt-2 tracking-wide drop-shadow-2xs max-w-full leading-snug">
         <WritingText
           text={couple.brideParents || ""}
           startDelay={BRIDE_PARENT_START}
@@ -252,7 +252,7 @@ export default function HeroSection({
       </div>
 
       {/* Groom Name - Calligraphy Writing Animation */}
-      <h2 className="font-serif text-[clamp(2.35rem,7.8vw,3.6rem)] leading-tight font-semibold text-[#1e130f] tracking-wide drop-shadow-xs">
+      <h2 className="font-serif text-[clamp(2.35rem,7.8vw,3.6rem)] sm:text-[2.7rem] leading-tight font-semibold text-[#1e130f] tracking-wide drop-shadow-xs">
         <WritingText
           text={couple.groom}
           startDelay={GROOM_NAME_START}
@@ -262,7 +262,7 @@ export default function HeroSection({
       </h2>
 
       {/* Groom Parentage - Handwritten Italic Flow */}
-      <p className="font-serif italic text-[clamp(1.08rem,3.5vw,1.32rem)] font-medium text-[#3b2b25] mt-1.5 sm:mt-2 tracking-wide drop-shadow-2xs max-w-full leading-snug">
+      <p className="font-serif italic text-[clamp(1.08rem,3.5vw,1.32rem)] sm:text-[1.12rem] font-medium text-[#3b2b25] mt-1.5 sm:mt-2 tracking-wide drop-shadow-2xs max-w-full leading-snug">
         <WritingText
           text={couple.groomParents || ""}
           startDelay={GROOM_PARENT_START}

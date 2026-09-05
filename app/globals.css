@@ -40,6 +40,7 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: #26201e;
+  height: 100dvh;
 }
 
 body {
@@ -47,8 +48,9 @@ body {
   padding: 0;
   color: #342621;
   background-color: #26201e;
-  overflow-x: hidden;
+  overflow: hidden;
   font-family: var(--font-sans);
+  height: 100dvh;
 }
 
 ::selection {
@@ -128,4 +130,40 @@ video {
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
+
+/* Authentic Paper Letterpress & Inked Print Effects */
+.letterpress-text {
+  mix-blend-mode: multiply;
+  text-shadow: 
+    0 1px 1px rgba(255, 255, 255, 0.8),
+    0 -1px 0.5px rgba(35, 20, 14, 0.35);
+}
+
+.paper-ink-text {
+  mix-blend-mode: multiply;
+  text-shadow: 
+    0.5px 1px 1px rgba(255, 255, 255, 0.75),
+    -0.5px -0.5px 0.5px rgba(45, 28, 18, 0.3);
+}
+
+.gold-foil-press {
+  background: linear-gradient(135deg, #6e5124 0%, #b89758 28%, #8c6f3d 60%, #543b15 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0px 1px 0.5px rgba(255, 255, 255, 0.85)) drop-shadow(0px -0.5px 0.5px rgba(50, 32, 15, 0.45));
+}
+
+.bismillah-gold {
+  color: #8c6f3d;
+  background: linear-gradient(135deg, #6e5425 0%, #a68137 30%, #8c6f3d 60%, #bd9844 80%, #5e461b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  mix-blend-mode: multiply;
+  display: inline-block;
+  padding: 0.15em 0.45em;
+  margin: -0.15em -0.45em;
+  overflow: visible;
+}
+
+
 

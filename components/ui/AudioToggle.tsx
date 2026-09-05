@@ -23,7 +23,7 @@ export default function AudioToggle({ onToggle, isMuted: externalMuted }: AudioT
       onClick={handleToggle}
       aria-label={isMuted ? "Unmute audio" : "Mute audio"}
       style={{ top: "max(14px, env(safe-area-inset-top, 14px))" }}
-      className="fixed right-3 sm:right-4 z-40 p-2.5 rounded-full bg-[#2a2422]/70 hover:bg-[#2a2422]/85 backdrop-blur-md border border-[#b59560]/40 text-[#eaddcf] transition-all duration-300 focus:outline-none focus:ring-1 focus:ring-[#b59560]/50 shadow-md active:scale-95"
+      className="fixed right-3 sm:right-4 z-[100] p-2.5 rounded-full bg-[#2a2422]/70 hover:bg-[#2a2422]/85 backdrop-blur-md border border-[#b59560]/40 text-[#eaddcf] transition-all duration-300 focus:outline-none focus:ring-1 focus:ring-[#b59560]/50 shadow-md active:scale-95"
     >
       {isMuted ? (
         <svg

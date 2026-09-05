@@ -27,7 +27,7 @@ export default function FormalInvitationSection({
           initial={{ opacity: 0, scale: 0.92 }}
           animate={isActive ? { opacity: 1, scale: 1 } : { opacity: 0 }}
           transition={{ duration: 0.7, delay: 0.08 }}
-          className="flex flex-col items-center mb-5 sm:mb-7"
+          className="flex flex-col items-center mb-5 sm:mb-6 w-full overflow-visible px-2"
         >
           <span
             dir="rtl"
@@ -35,7 +35,7 @@ export default function FormalInvitationSection({
             style={{
               fontFamily: "'ArabicCustom', 'DecoType Thuluth', var(--font-arabic), serif",
             }}
-            className="font-arabic text-[clamp(2.1rem,7.5vw,3rem)] text-[#8c6f3d] leading-relaxed tracking-normal drop-shadow-sm"
+            className="inline-block font-arabic text-[clamp(2.1rem,7.5vw,3rem)] sm:text-[2.2rem] bismillah-gold leading-loose tracking-normal px-4 py-1 overflow-visible max-w-full"
           >
             {formalInvitation.bismillahArabic}
           </span>
@@ -46,7 +46,7 @@ export default function FormalInvitationSection({
           initial={{ opacity: 0, scaleX: 0 }}
           animate={isActive ? { opacity: 1, scaleX: 1 } : { opacity: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex items-center justify-center gap-2 mb-6 sm:mb-8 w-36 sm:w-44"
+          className="flex items-center justify-center gap-2 mb-5 sm:mb-6 w-36 sm:w-40"
         >
           <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#b59560]/60" />
           <div className="w-1.5 h-1.5 rotate-45 bg-[#b59560]" />
@@ -58,7 +58,7 @@ export default function FormalInvitationSection({
           initial={{ opacity: 0, y: 10 }}
           animate={isActive ? { opacity: 1, y: 0 } : { opacity: 0 }}
           transition={{ duration: 0.7, delay: 0.3 }}
-          className="font-serif italic text-[clamp(1.15rem,3.8vw,1.4rem)] text-[#5c443b] font-normal leading-relaxed"
+          className="font-serif italic text-[clamp(1.15rem,3.8vw,1.4rem)] sm:text-[1.12rem] text-[#4a352c] font-normal leading-relaxed paper-ink-text max-w-[360px] sm:max-w-[400px]"
         >
           {formalInvitation.gratitudeNote}
         </motion.p>
@@ -68,7 +68,7 @@ export default function FormalInvitationSection({
           initial={{ opacity: 0, y: 10 }}
           animate={isActive ? { opacity: 1, y: 0 } : { opacity: 0 }}
           transition={{ duration: 0.7, delay: 0.4 }}
-          className="font-serif text-[clamp(1.45rem,5.1vw,1.95rem)] text-[#1a110d] font-semibold tracking-wide leading-snug mt-3 sm:mt-4 drop-shadow-xs"
+          className="font-serif text-[clamp(1.45rem,5.1vw,1.95rem)] sm:text-[1.35rem] text-[#231510] font-semibold tracking-wide leading-snug mt-3 sm:mt-4 letterpress-text max-w-[360px] sm:max-w-[400px]"
         >
           {formalInvitation.hosts}
         </motion.h2>
@@ -78,7 +78,7 @@ export default function FormalInvitationSection({
           initial={{ opacity: 0, y: 10 }}
           animate={isActive ? { opacity: 1, y: 0 } : { opacity: 0 }}
           transition={{ duration: 0.7, delay: 0.5 }}
-          className="font-serif italic text-[clamp(1.12rem,3.7vw,1.35rem)] text-[#3a2922] leading-relaxed mt-4 sm:mt-5 max-w-[360px] sm:max-w-[440px]"
+          className="font-serif italic text-[clamp(1.12rem,3.7vw,1.35rem)] sm:text-[1.08rem] text-[#36241c] leading-relaxed mt-4 sm:mt-5 max-w-[360px] sm:max-w-[400px] paper-ink-text"
         >
           {formalInvitation.invitationNote}
         </motion.p>
@@ -88,7 +88,7 @@ export default function FormalInvitationSection({
           initial={{ opacity: 0, scaleX: 0 }}
           animate={isActive ? { opacity: 1, scaleX: 1 } : { opacity: 0 }}
           transition={{ duration: 0.6, delay: 0.6 }}
-          className="flex items-center justify-center gap-2 my-5 sm:my-6 w-32 sm:w-40"
+          className="flex items-center justify-center gap-2 my-5 sm:my-6 w-32 sm:w-36"
         >
           <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#b59560]/50" />
           <svg
@@ -111,7 +111,7 @@ export default function FormalInvitationSection({
           initial={{ opacity: 0, y: 10 }}
           animate={isActive ? { opacity: 1, y: 0 } : { opacity: 0 }}
           transition={{ duration: 0.7, delay: 0.7 }}
-          className="font-serif italic text-[clamp(1.1rem,3.6vw,1.32rem)] text-[#261813] leading-relaxed max-w-[360px] sm:max-w-[440px] font-normal"
+          className="font-serif italic text-[clamp(1.1rem,3.6vw,1.32rem)] sm:text-[1.05rem] text-[#2b1b15] leading-relaxed max-w-[360px] sm:max-w-[400px] font-normal paper-ink-text"
         >
           {formalInvitation.closingBlessing}
         </motion.p>
