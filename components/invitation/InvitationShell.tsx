@@ -510,14 +510,14 @@ export default function InvitationShell() {
               </div>
             </section>
 
-            {/* Slide 4: Venue Section (with page.png) */}
+            {/* Slide 4: Venue Section (with page.png) - only uses required height */}
             <section
               data-slide-index="4"
-              className="relative w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
+              className="relative w-full shrink-0 overflow-hidden flex flex-col justify-center items-center py-16 sm:py-24"
             >
               <StationeryBackdrop src="/assets/page.png" />
-              <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-14 pb-14 px-6">
-                <VenueSection />
+              <div className="relative z-10 w-full flex flex-col justify-center items-center px-4 sm:px-6">
+                <VenueSection isActive={targetSlide >= 4 || activeSlide >= 4} />
               </div>
             </section>
 

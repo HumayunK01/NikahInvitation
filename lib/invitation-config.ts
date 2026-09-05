@@ -52,6 +52,13 @@ export interface InvitationConfig {
     address: string;
     cityState: string;
     mapsUrl: string;
+    mapbox?: {
+      coordinates: {
+        lat: number;
+        lng: number;
+      };
+      zoom: number;
+    };
   };
   venueDetails?: {
     valetParking?: string;
@@ -135,6 +142,15 @@ export const invitationConfig: InvitationConfig = {
     cityState: "Thane, Maharashtra 400612",
     mapsUrl:
       "https://maps.google.com/?q=Diamond+Banquet+Hall,+Khadi+Machine+Rd,+Tetavli,+Kausa,+Mumbra,+Thane,+Maharashtra+400612",
+    // Mapbox custom map settings (used when NEXT_PUBLIC_MAPBOX_TOKEN is set)
+    mapbox: {
+      coordinates: {
+        // Khadi Machine Rd, Kausa, Mumbra, Thane 400612 (Mapbox geocoded)
+        lat: 19.17157,
+        lng: 73.02289,
+      },
+      zoom: 15.5,
+    },
   },
 
   events: [

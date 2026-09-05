@@ -27,13 +27,13 @@ export default function DateSection({ isActive = false }: DateSectionProps) {
   const startTime = "20261109T170000Z";
   const endTime = "20261109T230000Z";
   const calendarTitle = encodeURIComponent(
-    `Wedding of ${invitationConfig.couple.bride} & ${invitationConfig.couple.groom}`
+    `Nikah of ${invitationConfig.couple.bride} & ${invitationConfig.couple.groom}`
   );
   const calendarLocation = encodeURIComponent(
     `${invitationConfig.venue.name}, ${invitationConfig.venue.address}, ${invitationConfig.venue.cityState}`
   );
   const calendarDetails = encodeURIComponent(
-    `We celebrate the marriage of ${invitationConfig.couple.bride} and ${invitationConfig.couple.groom}.`
+    `With the grace and blessings of Allah (SWT), join us in celebrating the sacred Nikah of ${invitationConfig.couple.bride} and ${invitationConfig.couple.groom}.\n\nMay Allah unite their hearts in faith, love, and mercy, and bless their journey together.\n\nVenue: ${invitationConfig.venue.name}, ${invitationConfig.venue.cityState}`
   );
   const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${calendarTitle}&dates=${startTime}/${endTime}&details=${calendarDetails}&location=${calendarLocation}`;
 
