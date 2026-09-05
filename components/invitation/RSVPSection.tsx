@@ -1,55 +1,171 @@
-import React from "react";
+"use client";
+
+import React, { useRef, useState, useEffect } from "react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import { invitationConfig } from "@/lib/invitation-config";
 import DecorativeDivider from "@/components/ui/DecorativeDivider";
+import RSVPModal, { RSVPData } from "./RSVPModal";
 
-export default function RSVPSection() {
+interface RSVPSectionProps {
+  isActive?: boolean;
+  whatsappNumber?: string;
+}
+
+export default function RSVPSection({ isActive = true, whatsappNumber }: RSVPSectionProps) {
   const { rsvp } = invitationConfig;
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
+  const [hasTriggered, setHasTriggered] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [savedResponse, setSavedResponse] = useState<RSVPData | null>(null);
+
+  useEffect(() => {
+    if (isActive || isInView) {
+      setHasTriggered(true);
+    }
+  }, [isActive, isInView]);
+
+  const loadSavedResponse = () => {
+    try {
+      const data = localStorage.getItem("nikah_rsvp_response");
+      if (data) {
+        setSavedResponse(JSON.parse(data));
+      }
+    } catch {
+      // Storage unavailable
+    }
+  };
+
+  useEffect(() => {
+    loadSavedResponse();
+  }, []);
+
+  const isRevealed = Boolean(shouldReduceMotion || hasTriggered || isActive || isInView);
 
   if (!rsvp.enabled) return null;
 
   return (
-    <div className="flex flex-col items-center justify-center w-full h-full text-center px-4">
-      <div className="py-5 px-4 rounded-xl border border-[#b59560]/30 bg-[#faf8f5]/65 backdrop-blur-xs max-w-[300px] mx-auto shadow-xs w-full">
-        <span className="font-sans text-[9px] tracking-[0.3em] uppercase text-[#8c6f3d] font-semibold block mb-1">
-          Your Response
-        </span>
-        <h2 className="font-serif text-2xl text-[#342621] font-normal tracking-wide">
-          Kindly Respond
-        </h2>
-
-        <DecorativeDivider variant="diamond" className="my-3" />
-
-        <p className="font-serif italic text-xs text-[#4e3a33] mb-1.5">
-          The favour of a reply is requested by
-        </p>
-
-        <p className="font-sans text-[11px] tracking-[0.2em] uppercase text-[#8c6f3d] font-semibold mb-4">
-          {rsvp.deadline}
-        </p>
-
-        <a
-          href={rsvp.rsvpUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-1.5 w-full py-3 px-5 rounded-lg text-[11px] font-sans tracking-[0.18em] uppercase text-[#faf8f5] bg-[#342621] hover:bg-[#26201e] border border-[#8c6f3d]/60 transition-all duration-300 shadow-sm active:scale-[0.98]"
+    <>
+      <div
+        ref={sectionRef}
+        className="flex flex-col items-center justify-center w-full h-full text-center px-4 select-none"
+      >
+        {/* 1. Header Section - Symmetrically centered matching previous sections */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+          transition={{ duration: 0.75, delay: 0.08, ease: [0.25, 0.1, 0.25, 1] }}
+          className="flex flex-col items-center justify-center text-center w-full"
         >
-          Confirm Attendance
-        </a>
+          <span className="font-sans text-[10px] sm:text-[11px] tracking-[0.32em] uppercase text-[#8c6f3d] font-semibold block mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]">
+            YOUR RESPONSE
+          </span>
+          <h2 className="font-serif text-[clamp(1.75rem,5.8vw,2.4rem)] text-[#231510] font-normal tracking-wide letterpress-text leading-tight">
+            Kindly Respond
+          </h2>
+        </motion.div>
 
-        {(rsvp.contactPhone || rsvp.contactEmail) && (
-          <div className="mt-4 pt-3 border-t border-[#b59560]/20 text-[9px] font-sans text-[#755f56] space-y-0.5">
-            <p className="tracking-wide">For questions or dietary requests:</p>
-            {rsvp.contactEmail && (
-              <a
-                href={`mailto:${rsvp.contactEmail}`}
-                className="block text-[#8c6f3d] hover:underline"
+        {/* Decorative Gold Hairline Divider */}
+        <motion.div
+          initial={{ opacity: 0, scaleX: 0 }}
+          animate={isRevealed ? { opacity: 1, scaleX: 1 } : { opacity: 0, scaleX: 0 }}
+          transition={{ duration: 0.65, delay: 0.22, ease: [0.25, 0.1, 0.25, 1] }}
+          className="my-3 origin-center flex justify-center w-full"
+        >
+          <DecorativeDivider variant="diamond" className="my-0" />
+        </motion.div>
+
+        {/* 2. Embedded Stationery Cartouche Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+          transition={{ duration: 0.75, delay: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
+          className="relative w-full max-w-[340px] sm:max-w-[390px] mx-auto rounded-2xl border border-[#b59560]/35 bg-[#2a1d17]/[0.025] shadow-[inset_0_1.5px_3px_rgba(42,29,23,0.1),inset_0_-1px_1.5px_rgba(255,255,255,0.75),0_1px_1.5px_rgba(255,255,255,0.85)] flex flex-col items-center justify-center text-center mt-2 px-5 py-6 sm:px-6 sm:py-7 overflow-hidden"
+        >
+          {/* Inner concentric deboss hairline frame */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-[4px] rounded-[13px] border border-[#b59560]/20 pointer-events-none"
+          />
+
+          <p className="font-serif italic text-[clamp(1.05rem,3.4vw,1.25rem)] text-[#4a352c] mt-0.5 paper-ink-text leading-snug">
+            The favour of a reply is requested by
+          </p>
+
+          <div className="w-12 h-px bg-[#b59560]/35 mx-auto my-3" />
+
+          <span className="font-sans uppercase tracking-[0.22em] text-[#36241c] font-semibold text-xs sm:text-[13px] paper-ink-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]">
+            {rsvp.deadline}
+          </span>
+
+          {/* Embedded Letterpress "Confirm Presence" Trigger Button */}
+          <button
+            type="button"
+            onClick={() => setIsModalOpen(true)}
+            aria-haspopup="dialog"
+            className="group relative inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full text-[11px] sm:text-xs font-sans tracking-[0.22em] uppercase font-medium text-[#2a1d17] hover:text-[#110905] bg-[#2a1d17]/[0.035] hover:bg-[#2a1d17]/[0.065] border-[1.5px] border-[#b59560] hover:border-[#c8a568] shadow-[0_0_8px_rgba(181,149,96,0.25),inset_0_1.5px_3px_rgba(42,29,23,0.14),inset_0_-1px_1.5px_rgba(255,255,255,0.8),0_1px_1.5px_rgba(255,255,255,0.9)] hover:shadow-[0_0_16px_rgba(181,149,96,0.4),inset_0_1px_2px_rgba(42,29,23,0.1),0_1px_1.5px_rgba(255,255,255,0.95)] transition-all duration-300 active:scale-[0.98] mt-4"
+          >
+            {/* Inner debossed gold hairline ring */}
+            <span
+              aria-hidden="true"
+              className="absolute inset-[3px] rounded-full border border-[#b59560]/50 pointer-events-none group-hover:border-[#b59560]/85 transition-colors duration-300"
+            />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="text-[#9c7c44] group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.7)]"
+            >
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+            <span className="paper-ink-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]">
+              {savedResponse ? "Update Your Response" : "Confirm Presence"}
+            </span>
+          </button>
+
+          {/* Already Responded Subtle Badge */}
+          {savedResponse && (
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-3 flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-sans tracking-wide text-[#3f6344]"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
-                {rsvp.contactEmail}
-              </a>
-            )}
-          </div>
-        )}
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span>
+                Response received for <strong>{savedResponse.guestName}</strong>
+              </span>
+            </motion.div>
+          )}
+        </motion.div>
       </div>
-    </div>
+
+      {/* Accessible Interactive RSVP Modal */}
+      <RSVPModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSuccess={() => loadSavedResponse()}
+        whatsappNumber={whatsappNumber}
+      />
+    </>
   );
 }

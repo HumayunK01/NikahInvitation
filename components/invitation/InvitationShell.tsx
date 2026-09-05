@@ -17,7 +17,11 @@ import Lenis from "lenis";
 
 const TOTAL_SLIDES = 7;
 
-export default function InvitationShell() {
+interface InvitationShellProps {
+  whatsappNumber?: string;
+}
+
+export default function InvitationShell({ whatsappNumber }: InvitationShellProps = {}) {
   const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [isFirstPageOutro, setIsFirstPageOutro] = useState(false);
@@ -304,6 +308,23 @@ export default function InvitationShell() {
     if (!isEnvelopeOpen || isClosing || isResetting) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignore keyboard navigation if user is typing in an input/textarea or if a modal is open
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable ||
+          target.closest('[role="dialog"]') ||
+          target.closest(".modal-container"))
+      ) {
+        return;
+      }
+
+      if (document.body.classList.contains("overflow-hidden") || document.body.style.overflow === "hidden") {
+        return;
+      }
+
       if (!scrollContainerRef.current) return;
       const clientHeight = scrollContainerRef.current.clientHeight;
       const currentScroll = scrollContainerRef.current.scrollTop;
@@ -521,14 +542,17 @@ export default function InvitationShell() {
               </div>
             </section>
 
-            {/* Slide 5: RSVP Section (with page.png) */}
+            {/* Slide 5: RSVP Section (with background.png matching Page 2 & Page 4) */}
             <section
               data-slide-index="5"
               className="relative w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
             >
-              <StationeryBackdrop src="/assets/page.png" />
-              <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-14 pb-14 px-6">
-                <RSVPSection />
+              <StationeryBackdrop src="/assets/background.png" />
+              <div className="relative z-10 w-full h-full flex flex-col justify-center items-center px-4 sm:px-6">
+                <RSVPSection
+                  isActive={targetSlide >= 5 || activeSlide >= 5}
+                  whatsappNumber={whatsappNumber}
+                />
               </div>
             </section>
 
