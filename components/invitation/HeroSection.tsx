@@ -1,0 +1,275 @@
+"use client";
+
+import React from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { invitationConfig } from "@/lib/invitation-config";
+
+interface HeroSectionProps {
+  isOutro?: boolean;
+  isVisible?: boolean;
+}
+
+interface WritingTextProps {
+  text: string;
+  startDelay: number;
+  charSpeed?: number;
+  className?: string;
+  reducedMotion?: boolean;
+}
+
+/**
+ * Animated calligraphy inker:
+ * Each letter inks into the cotton stationery in sequence with wet-ink absorption blur.
+ * Words are wrapped in whitespace-nowrap spans to prevent awkward mid-word line-breaks.
+ */
+function WritingText({
+  text,
+  startDelay,
+  charSpeed = 0.05,
+  className = "",
+  reducedMotion = false,
+}: WritingTextProps) {
+  if (reducedMotion) {
+    return <span className={className}>{text}</span>;
+  }
+
+  const words = text.split(" ");
+  let runningCharCount = 0;
+
+  return (
+    <span className={`relative inline-block ${className}`}>
+      {words.map((word, wordIndex) => {
+        const wordStartChar = runningCharCount;
+        runningCharCount += word.length + 1; // +1 for space
+
+        return (
+          <span key={wordIndex} className="inline-block whitespace-nowrap">
+            {Array.from(word).map((char, charIndex) => {
+              const globalIndex = wordStartChar + charIndex;
+              return (
+                <motion.span
+                  key={charIndex}
+                  initial={{
+                    opacity: 0,
+                    y: 4,
+                    scale: 0.88,
+                    filter: "blur(3px)",
+                  }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    filter: "blur(0px)",
+                  }}
+                  transition={{
+                    delay: startDelay + globalIndex * charSpeed,
+                    duration: 0.22,
+                    ease: [0.25, 0.1, 0.25, 1],
+                  }}
+                  style={{ display: "inline-block" }}
+                >
+                  {char}
+                </motion.span>
+              );
+            })}
+            {wordIndex < words.length - 1 && (
+              <span className="inline-block">&nbsp;</span>
+            )}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+export default function HeroSection({
+  isOutro = false,
+  isVisible = true,
+}: HeroSectionProps) {
+  const shouldReduceMotion = useReducedMotion();
+  const { couple } = invitationConfig;
+
+  // Timeline starts immediately as the first frame of the first page background appears
+  const BASE_DELAY = isVisible ? 0.08 : 9999;
+  const BRIDE_NAME_START = BASE_DELAY + 0.02;
+  const BRIDE_PARENT_START = BASE_DELAY + 0.68;
+  const AMPERSAND_START = BASE_DELAY + 1.40;
+  const GROOM_NAME_START = BASE_DELAY + 2.05;
+  const GROOM_PARENT_START = BASE_DELAY + 2.80;
+
+  return (
+    <motion.header
+      initial={{ opacity: 1 }}
+      animate={
+        isOutro
+          ? { opacity: 0, y: -16, scale: 0.96 }
+          : { opacity: 1, y: 0, scale: 1 }
+      }
+      transition={{
+        duration: isOutro ? 0.65 : 0.4,
+        ease: "easeInOut",
+      }}
+      className="flex flex-col items-center justify-center w-full text-center px-4 sm:px-6 select-none"
+    >
+      {/* Bride Name - Calligraphy Writing Animation */}
+      <h1 className="font-serif text-[clamp(2.35rem,7.8vw,3.6rem)] leading-tight font-semibold text-[#1e130f] tracking-wide drop-shadow-xs">
+        <WritingText
+          text={couple.bride}
+          startDelay={BRIDE_NAME_START}
+          charSpeed={0.055}
+          reducedMotion={Boolean(shouldReduceMotion)}
+        />
+      </h1>
+
+      {/* Bride Parentage - Handwritten Italic Flow */}
+      <p className="font-serif italic text-[clamp(1.08rem,3.5vw,1.32rem)] font-medium text-[#3b2b25] mt-1.5 sm:mt-2 tracking-wide drop-shadow-2xs max-w-full leading-snug">
+        <WritingText
+          text={couple.brideParents || ""}
+          startDelay={BRIDE_PARENT_START}
+          charSpeed={0.026}
+          reducedMotion={Boolean(shouldReduceMotion)}
+        />
+      </p>
+
+      {/* Decorated Ampersand with Animated Drawing Gold Flourishes */}
+      <div className="my-3 sm:my-4 flex items-center justify-center gap-2 w-full max-w-[240px] sm:max-w-[280px]">
+        {/* Left Decorative Gold Wing */}
+        <div className="flex items-center flex-1 justify-end">
+          <motion.div
+            initial={{ scaleX: 0, opacity: 0 }}
+            animate={{ scaleX: 1, opacity: 1 }}
+            transition={{
+              delay: AMPERSAND_START,
+              duration: 0.5,
+              ease: "easeOut",
+            }}
+            style={{ originX: 1 }}
+            className="h-[1px] w-full max-w-[42px] sm:max-w-[50px] bg-gradient-to-r from-transparent to-[#b59560]/70"
+          />
+          <svg
+            width="24"
+            height="10"
+            viewBox="0 0 28 12"
+            fill="none"
+            className="text-[#b59560] ml-1 shrink-0 sm:w-[28px] sm:h-[12px]"
+          >
+            <motion.path
+              d="M1 6c4-0.8 8-3.5 13-3.5 4 0 7 1.8 5 4.5s-5.5 1.5-9 0"
+              stroke="currentColor"
+              strokeWidth="0.85"
+              strokeLinecap="round"
+              initial={{ pathLength: 0, opacity: 0 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={{
+                delay: AMPERSAND_START,
+                duration: 0.6,
+                ease: "easeInOut",
+              }}
+            />
+            <motion.circle
+              cx="18"
+              cy="4"
+              r="1.2"
+              fill="currentColor"
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: AMPERSAND_START + 0.45, duration: 0.2 }}
+            />
+            <motion.circle
+              cx="25"
+              cy="6"
+              r="0.7"
+              fill="currentColor"
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: AMPERSAND_START + 0.6, duration: 0.2 }}
+            />
+          </svg>
+        </div>
+
+        {/* Ampersand Inking In */}
+        <WritingText
+          text="&"
+          startDelay={AMPERSAND_START + 0.2}
+          charSpeed={0.06}
+          className="text-[#b59560] font-serif italic text-2xl sm:text-3xl font-light px-2 select-none leading-none"
+          reducedMotion={Boolean(shouldReduceMotion)}
+        />
+
+        {/* Right Decorative Gold Wing (Mirrored Drawing) */}
+        <div className="flex items-center flex-1 justify-start">
+          <svg
+            width="24"
+            height="10"
+            viewBox="0 0 28 12"
+            fill="none"
+            className="text-[#b59560] mr-1 shrink-0 -scale-x-100 sm:w-[28px] sm:h-[12px]"
+          >
+            <motion.path
+              d="M1 6c4-0.8 8-3.5 13-3.5 4 0 7 1.8 5 4.5s-5.5 1.5-9 0"
+              stroke="currentColor"
+              strokeWidth="0.85"
+              strokeLinecap="round"
+              initial={{ pathLength: 0, opacity: 0 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={{
+                delay: AMPERSAND_START,
+                duration: 0.6,
+                ease: "easeInOut",
+              }}
+            />
+            <motion.circle
+              cx="18"
+              cy="4"
+              r="1.2"
+              fill="currentColor"
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: AMPERSAND_START + 0.45, duration: 0.2 }}
+            />
+            <motion.circle
+              cx="25"
+              cy="6"
+              r="0.7"
+              fill="currentColor"
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: AMPERSAND_START + 0.6, duration: 0.2 }}
+            />
+          </svg>
+          <motion.div
+            initial={{ scaleX: 0, opacity: 0 }}
+            animate={{ scaleX: 1, opacity: 1 }}
+            transition={{
+              delay: AMPERSAND_START,
+              duration: 0.5,
+              ease: "easeOut",
+            }}
+            style={{ originX: 0 }}
+            className="h-[1px] w-full max-w-[42px] sm:max-w-[50px] bg-gradient-to-l from-transparent to-[#b59560]/70"
+          />
+        </div>
+      </div>
+
+      {/* Groom Name - Calligraphy Writing Animation */}
+      <h2 className="font-serif text-[clamp(2.35rem,7.8vw,3.6rem)] leading-tight font-semibold text-[#1e130f] tracking-wide drop-shadow-xs">
+        <WritingText
+          text={couple.groom}
+          startDelay={GROOM_NAME_START}
+          charSpeed={0.05}
+          reducedMotion={Boolean(shouldReduceMotion)}
+        />
+      </h2>
+
+      {/* Groom Parentage - Handwritten Italic Flow */}
+      <p className="font-serif italic text-[clamp(1.08rem,3.5vw,1.32rem)] font-medium text-[#3b2b25] mt-1.5 sm:mt-2 tracking-wide drop-shadow-2xs max-w-full leading-snug">
+        <WritingText
+          text={couple.groomParents || ""}
+          startDelay={GROOM_PARENT_START}
+          charSpeed={0.024}
+          reducedMotion={Boolean(shouldReduceMotion)}
+        />
+      </p>
+    </motion.header>
+  );
+}

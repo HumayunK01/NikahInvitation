@@ -1,0 +1,67 @@
+import type { Metadata, Viewport } from "next";
+import { Cormorant_Garamond, Montserrat } from "next/font/google";
+import localFont from "next/font/local";
+import "./globals.css";
+import { invitationConfig } from "@/lib/invitation-config";
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const arabicFont = localFont({
+  src: "../public/fonts/arabic.ttf",
+  variable: "--font-arabic",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://iqra-ashar.wedding"),
+  title: `${invitationConfig.couple.bride} & ${invitationConfig.couple.groom} | Wedding Invitation`,
+  description: `${invitationConfig.hero.welcomeNote}, ${invitationConfig.couple.bride} and ${invitationConfig.couple.groom} invite you to celebrate their wedding on ${invitationConfig.weddingDate.month} ${invitationConfig.weddingDate.day}, ${invitationConfig.weddingDate.year}.`,
+  openGraph: {
+    title: `${invitationConfig.couple.bride} & ${invitationConfig.couple.groom} Wedding Invitation`,
+    description: `Save the date: ${invitationConfig.weddingDate.dayName}, ${invitationConfig.weddingDate.month} ${invitationConfig.weddingDate.day}, ${invitationConfig.weddingDate.year}.`,
+    type: "website",
+    images: [
+      {
+        url: "/assets/envelope.png",
+        width: 1200,
+        height: 630,
+        alt: `${invitationConfig.couple.bride} & ${invitationConfig.couple.groom} Wedding Invitation`,
+      },
+    ],
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+  themeColor: "#26201e",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" className={`${cormorant.variable} ${montserrat.variable} ${arabicFont.variable}`}>
+      <body className="min-h-screen antialiased bg-[#1a1615] text-[#342621]">
+        {children}
+      </body>
+    </html>
+  );
+}
