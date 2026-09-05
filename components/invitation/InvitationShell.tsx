@@ -499,14 +499,14 @@ export default function InvitationShell() {
               </div>
             </section>
 
-            {/* Slide 3: Events Section (with page.png) */}
+            {/* Slide 3: Events Section (The Nikah - with background.png matching Page 2) */}
             <section
               data-slide-index="3"
               className="relative w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
             >
-              <StationeryBackdrop src="/assets/page.png" />
-              <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-14 pb-14 px-6">
-                <EventsSection />
+              <StationeryBackdrop src="/assets/background.png" />
+              <div className="relative z-10 w-full h-full flex flex-col justify-center items-center px-4 sm:px-6">
+                <EventsSection isActive={targetSlide >= 3 || activeSlide >= 3} />
               </div>
             </section>
 

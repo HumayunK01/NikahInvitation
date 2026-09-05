@@ -1,149 +1,186 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import React, { useState, useRef, useEffect } from "react";
+import Image from "next/image";
+import { motion, AnimatePresence, useInView, useReducedMotion } from "motion/react";
 import { invitationConfig } from "@/lib/invitation-config";
 import DecorativeDivider from "@/components/ui/DecorativeDivider";
 
-export default function EventsSection() {
-  const enabledEvents = invitationConfig.events.filter((event) => event.enabled);
-  const [activeIndex, setActiveIndex] = useState(0);
+type TabId = "nikah" | "location";
 
-  const currentEvent = enabledEvents[activeIndex] || enabledEvents[0];
+interface TabItem {
+  id: TabId;
+  label: string;
+}
 
-  const handleNext = () => {
-    setActiveIndex((prev) => (prev + 1) % enabledEvents.length);
-  };
+const TABS: TabItem[] = [
+  { id: "nikah", label: "NIKAH" },
+  { id: "location", label: "LOCATION" },
+];
 
-  const handlePrev = () => {
-    setActiveIndex((prev) => (prev - 1 + enabledEvents.length) % enabledEvents.length);
-  };
+interface EventsSectionProps {
+  isActive?: boolean;
+}
+
+export default function EventsSection({ isActive = true }: EventsSectionProps) {
+  const [activeTab, setActiveTab] = useState<TabId>("nikah");
+  const { venue, weddingDate } = invitationConfig;
+  const nikahEvent = invitationConfig.events[0];
+
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const isInView = useInView(sectionRef, { once: true, amount: 0.15 });
+  const [hasTriggered, setHasTriggered] = useState(false);
+
+  useEffect(() => {
+    if (isActive || isInView) {
+      setHasTriggered(true);
+    }
+  }, [isActive, isInView]);
+
+  const isRevealed = Boolean(shouldReduceMotion || hasTriggered || isActive || isInView);
 
   return (
-    <div className="flex flex-col items-center justify-center w-full h-full text-center px-4">
-      <span className="font-sans text-[9px] tracking-[0.28em] uppercase text-[#8c6f3d] font-semibold block mb-1">
-        Wedding Itinerary
-      </span>
-      <h2 className="font-serif text-2xl sm:text-3xl text-[#342621] font-normal tracking-wide">
-        Celebration of Events
-      </h2>
-      <DecorativeDivider variant="diamond" className="my-2" />
+    <div
+      ref={sectionRef}
+      className="flex flex-col items-center justify-center w-full h-full text-center px-4 select-none"
+    >
+      {/* 1. Header Section - Symmetrically centered in the middle */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+        transition={{ duration: 0.75, delay: 0.08, ease: [0.25, 0.1, 0.25, 1] }}
+        className="flex flex-col items-center justify-center text-center w-full"
+      >
+        <span className="font-sans text-[10px] sm:text-[11px] tracking-[0.32em] uppercase text-[#8c6f3d] font-semibold block mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]">
+          THE NIKAH
+        </span>
+        <h2 className="font-serif text-[clamp(1.75rem,5.8vw,2.4rem)] text-[#231510] font-normal tracking-wide letterpress-text leading-tight">
+          A Blessed Beginning
+        </h2>
+      </motion.div>
 
-      {/* Event Selection Pills */}
-      <div className="flex items-center justify-center gap-1 my-2 max-w-full overflow-x-auto py-1">
-        {enabledEvents.map((evt, idx) => (
-          <button
-            key={evt.id}
-            type="button"
-            onClick={() => setActiveIndex(idx)}
-            className={`px-2.5 py-1 rounded-full text-[9px] font-sans tracking-[0.1em] uppercase transition-all duration-300 ${
-              activeIndex === idx
-                ? "bg-[#342621] text-[#faf8f5] shadow-xs"
-                : "bg-[#faf8f5]/60 text-[#755f56] hover:bg-[#faf8f5]"
-            }`}
-          >
-            {evt.title.split(" ")[0]}
-          </button>
-        ))}
-      </div>
+      {/* Decorative Gold Hairline Divider */}
+      <motion.div
+        initial={{ opacity: 0, scaleX: 0 }}
+        animate={isRevealed ? { opacity: 1, scaleX: 1 } : { opacity: 0, scaleX: 0 }}
+        transition={{ duration: 0.65, delay: 0.22, ease: [0.25, 0.1, 0.25, 1] }}
+        className="my-1.5 origin-center flex justify-center w-full"
+      >
+        <DecorativeDivider variant="diamond" className="my-0" />
+      </motion.div>
 
-      {/* Active Event Card */}
-      <div className="relative w-full max-w-[300px] mx-auto min-h-[220px] flex flex-col justify-center">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentEvent.id}
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.96 }}
-            transition={{ duration: 0.35, ease: "easeOut" }}
-            className="p-4 rounded-xl border border-[#b59560]/30 bg-[#faf8f5]/70 backdrop-blur-xs shadow-xs"
-          >
-            <h3 className="font-serif text-xl text-[#342621] font-medium leading-tight">
-              {currentEvent.title}
-            </h3>
-            {currentEvent.subtitle && (
-              <p className="font-serif italic text-[11px] text-[#8c6f3d] mt-0.5">
-                {currentEvent.subtitle}
-              </p>
-            )}
-
-            <div className="w-8 h-px bg-[#b59560]/30 mx-auto my-2" />
-
-            <div className="flex flex-col gap-0.5 text-[11px]">
-              <span className="font-sans uppercase tracking-[0.12em] text-[#4e3a33] font-medium">
-                {currentEvent.date}
+      {/* 2. Embedded Navigation Pills: NIKAH | LOCATION */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+        transition={{ duration: 0.65, delay: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
+        className="flex items-center justify-center gap-3 my-1 no-scrollbar w-full"
+      >
+        {TABS.map((tab) => {
+          const isCurrent = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`relative px-5 py-2 rounded-full text-[10px] sm:text-[11px] font-sans tracking-[0.2em] uppercase font-medium transition-all duration-300 active:scale-[0.98] ${
+                isCurrent
+                  ? "bg-[#2a1d17] text-[#faf8f5] border-[1.5px] border-[#b59560] shadow-[inset_0_1.5px_2.5px_rgba(0,0,0,0.35),0_1px_1.5px_rgba(255,255,255,0.9),0_0_12px_rgba(181,149,96,0.25)] scale-[1.02]"
+                  : "bg-[#2a1d17]/[0.035] text-[#5c443b] hover:text-[#231510] hover:bg-[#2a1d17]/[0.065] border border-[#b59560]/45 shadow-[inset_0_1px_2px_rgba(42,29,23,0.12),0_1px_1px_rgba(255,255,255,0.85)]"
+              }`}
+            >
+              {/* Inner deboss hairline for inactive pill */}
+              {!isCurrent && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-[2.5px] rounded-full border border-[#b59560]/20 pointer-events-none"
+                />
+              )}
+              <span className={isCurrent ? "drop-shadow-[0_1px_0.5px_rgba(0,0,0,0.5)]" : "paper-ink-text"}>
+                {tab.label}
               </span>
-              <span className="font-serif italic text-[#755f56]">
-                {currentEvent.time}
-              </span>
-            </div>
+            </button>
+          );
+        })}
+      </motion.div>
 
-            <div className="my-2">
-              <p className="font-serif text-xs font-semibold text-[#342621]">
-                {currentEvent.venue}
+      {/* 3. Active Tab Content - Symmetrically centered card with balanced dimensions */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+        transition={{ duration: 0.75, delay: 0.45, ease: [0.25, 0.1, 0.25, 1] }}
+        className="relative w-full max-w-[340px] sm:max-w-[390px] mx-auto min-h-[205px] sm:min-h-[215px] rounded-2xl border border-[#b59560]/35 bg-[#2a1d17]/[0.025] shadow-[inset_0_1.5px_3px_rgba(42,29,23,0.1),inset_0_-1px_1.5px_rgba(255,255,255,0.75),0_1px_1.5px_rgba(255,255,255,0.85)] flex flex-col items-center justify-center text-center mt-2 px-5 py-6 sm:px-6 sm:py-7 overflow-hidden"
+      >
+        {/* Inner concentric deboss hairline frame */}
+        <span
+          aria-hidden="true"
+          className="absolute inset-[4px] rounded-[13px] border border-[#b59560]/20 pointer-events-none"
+        />
+
+        <AnimatePresence mode="wait" initial={false}>
+          {activeTab === "nikah" ? (
+            <motion.div
+              key="tab-nikah"
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -5 }}
+              transition={{ duration: 0.22, ease: [0.25, 0.1, 0.25, 1] }}
+              className="w-full flex flex-col items-center justify-center text-center my-auto"
+            >
+              {/* Nikah icon above the title */}
+              <Image
+                src="/assets/nikah.png"
+                alt=""
+                width={2000}
+                height={2000}
+                quality={90}
+                className="paper-press-icon w-16 sm:w-20 h-auto mb-2.5"
+              />
+              <h3 className="font-serif text-[clamp(1.75rem,5.5vw,2.35rem)] text-[#231510] font-medium leading-tight letterpress-text">
+                Nikah Ceremony
+              </h3>
+              <p className="font-serif italic text-[clamp(1.05rem,3.4vw,1.25rem)] text-[#4a352c] mt-1.5 paper-ink-text leading-snug">
+                In the presence of family and loved ones
               </p>
-              <p className="font-sans text-[10px] text-[#755f56]">
-                {currentEvent.address}
-              </p>
-            </div>
 
-            {currentEvent.attire && (
-              <span className="inline-block font-sans text-[8px] uppercase tracking-[0.16em] text-[#8c6f3d] bg-[#f5efe6] px-2.5 py-0.5 rounded-full border border-[#b59560]/20 my-1">
-                Attire: {currentEvent.attire}
+              <div className="w-12 h-px bg-[#b59560]/35 mx-auto my-3.5" />
+
+              <span className="font-sans uppercase tracking-[0.2em] text-[#36241c] font-medium text-xs sm:text-[13px] paper-ink-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]">
+                {nikahEvent?.date || `${weddingDate.dayName}, ${weddingDate.month} ${weddingDate.day}, ${weddingDate.year}`}
               </span>
-            )}
-
-            <div className="mt-2 pt-2 border-t border-[#b59560]/20">
-              <a
-                href={currentEvent.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[10px] font-sans uppercase tracking-[0.16em] text-[#8c6f3d] hover:text-[#342621] transition-colors"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="11"
-                  height="11"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="text-[#b59560]"
-                >
-                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
-                View Location
-              </a>
-            </div>
-          </motion.div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="tab-location"
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -5 }}
+              transition={{ duration: 0.22, ease: [0.25, 0.1, 0.25, 1] }}
+              className="w-full flex flex-col items-center justify-center text-center my-auto"
+            >
+              {/* Location icon above the title */}
+              <Image
+                src="/assets/location.png"
+                alt=""
+                width={2000}
+                height={2000}
+                quality={90}
+                className="paper-press-icon w-16 sm:w-20 h-auto mb-2.5"
+              />
+              <h3 className="font-serif text-[clamp(1.6rem,5.2vw,2.15rem)] text-[#231510] font-medium leading-tight letterpress-text">
+                {venue.name}
+              </h3>
+              <p className="font-sans text-xs sm:text-[13px] text-[#4e3a33] mt-1 tracking-wide paper-ink-text">
+                {venue.address}
+              </p>
+              <p className="font-sans text-[11px] sm:text-xs text-[#755f56] tracking-wide paper-ink-text">
+                {venue.cityState}
+              </p>
+            </motion.div>
+          )}
         </AnimatePresence>
-
-        {/* Previous / Next Event navigation arrows */}
-        <div className="flex items-center justify-between mt-2 px-1">
-          <button
-            type="button"
-            onClick={handlePrev}
-            aria-label="Previous event"
-            className="p-1 rounded-full text-[#8c6f3d] hover:bg-[#faf8f5]/60 transition-colors text-[11px] flex items-center gap-1 font-sans"
-          >
-            ← Prev
-          </button>
-          <span className="font-sans text-[9px] text-[#755f56]">
-            {activeIndex + 1} of {enabledEvents.length}
-          </span>
-          <button
-            type="button"
-            onClick={handleNext}
-            aria-label="Next event"
-            className="p-1 rounded-full text-[#8c6f3d] hover:bg-[#faf8f5]/60 transition-colors text-[11px] flex items-center gap-1 font-sans"
-          >
-            Next →
-          </button>
-        </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

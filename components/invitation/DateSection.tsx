@@ -44,15 +44,20 @@ export default function DateSection({ isActive = false }: DateSectionProps) {
     >
       {/* Container with no card background or border, sitting naturally on stationery paper */}
       <div className="flex flex-col items-center justify-center w-full max-w-[360px] sm:max-w-[420px] mx-auto">
-        {/* 1. Save The Date - Styled with same font & weight as Bride & Groom names, and sacred gold tone matching Bismillah */}
-        <motion.h2
-          initial={{ opacity: 0, y: 18 }}
-          animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+        {/* 1. Save The Date - Header styled exactly like the Events "THE NIKAH / A Blessed Beginning" header, with "JOIN US" as the eyebrow */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
           transition={{ duration: 0.75, delay: 0.08, ease: [0.25, 0.1, 0.25, 1] }}
-          className="font-serif text-[clamp(2.35rem,7.8vw,3.6rem)] sm:text-[2.7rem] leading-tight font-semibold bismillah-gold tracking-wide"
+          className="flex flex-col items-center justify-center text-center w-full"
         >
-          Save the Date
-        </motion.h2>
+          <span className="font-sans text-[10px] sm:text-[11px] tracking-[0.32em] uppercase text-[#8c6f3d] font-semibold block mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]">
+            JOIN US
+          </span>
+          <h2 className="font-serif text-[clamp(1.75rem,5.8vw,2.4rem)] text-[#231510] font-normal tracking-wide letterpress-text leading-tight">
+            Save the Date
+          </h2>
+        </motion.div>
 
         {/* 2. Delicate Gold Star Hairline Divider */}
         <motion.div

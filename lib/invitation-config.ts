@@ -130,26 +130,27 @@ export const invitationConfig: InvitationConfig = {
   },
 
   venue: {
-    name: "The Grand Rosewood Estate",
-    address: "742 Evergreen Serenity Terrace",
-    cityState: "Napa Valley, California",
-    mapsUrl: "https://maps.google.com/?q=Napa+Valley+California",
+    name: "Diamond Banquet Hall",
+    address: "Khadi Machine Rd, Tetavli, Kausa, Mumbra",
+    cityState: "Thane, Maharashtra 400612",
+    mapsUrl:
+      "https://maps.google.com/?q=Diamond+Banquet+Hall,+Khadi+Machine+Rd,+Tetavli,+Kausa,+Mumbra,+Thane,+Maharashtra+400612",
   },
 
   events: [
     {
-      id: "welcome-soiree",
+      id: "nikah",
       enabled: true,
-      title: "Welcome Soirée & Rings",
-      subtitle: "Intimate Ring Exchange & Welcome Dinner",
-      date: "Friday, December 11, 2026",
-      time: "6:30 PM Onwards",
-      venue: "The Orchard Pavilion",
-      address: "The Grand Rosewood Estate",
-      mapsUrl: "https://maps.google.com/?q=Napa+Valley+California",
-      attire: "Elegantly Festive / Cocktail Chic",
+      title: "Nikah Ceremony",
+      subtitle: "In the presence of family and loved ones",
+      date: "Monday, November 09, 2026",
+      time: "5:00 PM Sharp",
+      venue: "Diamond Banquet Hall",
+      address: "Khadi Machine Rd, Tetavli, Kausa, Mumbra, Thane, Maharashtra 400612",
+      mapsUrl:
+        "https://maps.google.com/?q=Diamond+Banquet+Hall,+Khadi+Machine+Rd,+Tetavli,+Kausa,+Mumbra,+Thane,+Maharashtra+400612",
       description:
-        "An evening of warm toasts, sparkling candlelight, and celebration as our families unite.",
+        "In the presence of family and loved ones, Iqra and Ashar unite their lives in sacred matrimony.",
     },
     {
       id: "mehendi-sangeet",

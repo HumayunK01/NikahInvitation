@@ -51,28 +51,6 @@ export default function VenueSection() {
         <p className="font-serif italic text-[11px] leading-relaxed text-[#755f56] mb-4">
           Complimentary guest valet provided upon arrival at the estate gates.
         </p>
-
-        <a
-          href={venue.mapsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-lg text-[11px] font-sans tracking-[0.16em] uppercase text-[#faf8f5] bg-[#342621] hover:bg-[#26201e] border border-[#8c6f3d]/50 transition-all duration-300 shadow-xs active:scale-[0.98]"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polygon points="3 11 22 2 13 21 11 13 3 11" />
-          </svg>
-          View on Google Maps
-        </a>
       </div>
     </div>
   );

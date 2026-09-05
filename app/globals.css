@@ -174,7 +174,8 @@ video {
   .letterpress-text,
   .paper-ink-text,
   .bismillah-gold,
-  .gold-foil-press {
+  .gold-foil-press,
+  .paper-press-icon {
     mix-blend-mode: normal !important;
   }
 
@@ -188,6 +189,19 @@ video {
 }
 
 /* Authentic Paper Letterpress & Inked Print Effects */
+
+/* Embedded ink-print effect for icons/artwork stamped into the stationery:
+   - `multiply` fuses the artwork into the paper grain (whites vanish into
+     the sheet, colors read as printed ink).
+   - A hairline dark edge on the top-left and a light highlight on the
+     bottom-right create the classic letterpress "pressed into the paper"
+     illusion. */
+.paper-press-icon {
+  mix-blend-mode: multiply;
+  filter:
+    drop-shadow(0 -0.5px 0.5px rgba(45, 28, 18, 0.35))
+    drop-shadow(0 1px 1px rgba(255, 255, 255, 0.85));
+}
 .letterpress-text {
   mix-blend-mode: multiply;
   text-shadow: 
