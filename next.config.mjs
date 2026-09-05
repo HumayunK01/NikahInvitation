@@ -2,6 +2,10 @@
 const nextConfig = {
   reactStrictMode: true,
   transpilePackages: ["motion"],
+  env: {
+    MAPBOX_TOKEN: process.env.MAPBOX_TOKEN,
+    MAPBOX_STYLE: process.env.MAPBOX_STYLE,
+  },
   images: {
     qualities: [75, 90],
     remotePatterns: [

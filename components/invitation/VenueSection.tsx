@@ -58,11 +58,10 @@ export default function VenueSection({ isActive = true }: VenueSectionProps) {
   const mapEmbedUrl = `https://maps.google.com/maps?q=${mapQuery}&output=embed`;
 
   // Custom Mapbox static map (styled to blend with the stationery).
-  // Requires a public token in NEXT_PUBLIC_MAPBOX_TOKEN; otherwise the
+  // Requires a token in MAPBOX_TOKEN; otherwise the
   // Google Maps embed above is used as a graceful fallback.
-  const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-  const mapboxStyle =
-    process.env.NEXT_PUBLIC_MAPBOX_STYLE || "mapbox/dark-v11";
+  const mapboxToken = process.env.MAPBOX_TOKEN;
+  const mapboxStyle = process.env.MAPBOX_STYLE || "mapbox/dark-v11";
   const mapbox = venue.mapbox;
   const mapboxImageUrl =
     mapboxToken && mapbox
