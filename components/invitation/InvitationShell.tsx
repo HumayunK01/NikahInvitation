@@ -356,9 +356,11 @@ export default function InvitationShell() {
                   muted
                   playsInline
                   preload="auto"
+                  disablePictureInPicture
+                  disableRemotePlayback
                   onTimeUpdate={handleIntroTimeUpdate}
                   onEnded={handleIntroEnded}
-                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-in-out ${
+                  className={`absolute inset-0 w-full h-full object-cover crisp-media transition-opacity duration-500 ease-in-out ${
                     isVideoIntroEnded || isFirstPageOutro
                       ? "opacity-0 pointer-events-none"
                       : "opacity-100"
@@ -376,7 +378,9 @@ export default function InvitationShell() {
                   playsInline
                   loop
                   preload="auto"
-                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-in-out ${
+                  disablePictureInPicture
+                  disableRemotePlayback
+                  className={`absolute inset-0 w-full h-full object-cover crisp-media transition-opacity duration-500 ease-in-out ${
                     isVideoIntroEnded && !isFirstPageOutro
                       ? "opacity-100"
                       : "opacity-0 pointer-events-none"
@@ -393,7 +397,9 @@ export default function InvitationShell() {
                   muted
                   playsInline
                   preload="auto"
-                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ease-in-out ${
+                  disablePictureInPicture
+                  disableRemotePlayback
+                  className={`absolute inset-0 w-full h-full object-cover crisp-media transition-opacity duration-300 ease-in-out ${
                     isFirstPageOutro
                       ? "opacity-100"
                       : "opacity-0 pointer-events-none"
@@ -421,8 +427,10 @@ export default function InvitationShell() {
                   src={invitationConfig.assets.invitationBackground}
                   alt="Invitation Card Stationery"
                   fill
-                  sizes="(max-height: 1000px) 56vh, 100vw"
-                  className="object-cover"
+                  priority
+                  quality={100}
+                  sizes="100vw"
+                  className="object-cover crisp-media"
                 />
               </div>
               <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-10 pb-10 px-4 sm:px-6">
@@ -440,8 +448,10 @@ export default function InvitationShell() {
                   src={invitationConfig.assets.invitationBackground}
                   alt="Invitation Card Stationery"
                   fill
-                  sizes="(max-height: 1000px) 56vh, 100vw"
-                  className="object-cover"
+                  priority
+                  quality={100}
+                  sizes="100vw"
+                  className="object-cover crisp-media"
                 />
               </div>
               <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-14 pb-14 px-6">
@@ -459,8 +469,9 @@ export default function InvitationShell() {
                   src={invitationConfig.assets.invitationBackground}
                   alt="Invitation Card Stationery"
                   fill
-                  sizes="(max-height: 1000px) 56vh, 100vw"
-                  className="object-cover"
+                  quality={100}
+                  sizes="100vw"
+                  className="object-cover crisp-media"
                 />
               </div>
               <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-14 pb-14 px-6">
@@ -478,8 +489,9 @@ export default function InvitationShell() {
                   src={invitationConfig.assets.invitationBackground}
                   alt="Invitation Card Stationery"
                   fill
-                  sizes="(max-height: 1000px) 56vh, 100vw"
-                  className="object-cover"
+                  quality={100}
+                  sizes="100vw"
+                  className="object-cover crisp-media"
                 />
               </div>
               <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-14 pb-14 px-6">
@@ -497,8 +509,9 @@ export default function InvitationShell() {
                   src={invitationConfig.assets.invitationBackground}
                   alt="Invitation Card Stationery"
                   fill
-                  sizes="(max-height: 1000px) 56vh, 100vw"
-                  className="object-cover"
+                  quality={100}
+                  sizes="100vw"
+                  className="object-cover crisp-media"
                 />
               </div>
               <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-14 pb-14 px-6">
@@ -516,8 +529,9 @@ export default function InvitationShell() {
                   src={invitationConfig.assets.invitationBackground}
                   alt="Invitation Card Stationery"
                   fill
-                  sizes="(max-height: 1000px) 56vh, 100vw"
-                  className="object-cover"
+                  quality={100}
+                  sizes="100vw"
+                  className="object-cover crisp-media"
                 />
               </div>
               <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-14 pb-14 px-6">
@@ -535,8 +549,9 @@ export default function InvitationShell() {
                   src={invitationConfig.assets.invitationBackground}
                   alt="Invitation Card Stationery"
                   fill
-                  sizes="(max-height: 1000px) 56vh, 100vw"
-                  className="object-cover"
+                  quality={100}
+                  sizes="100vw"
+                  className="object-cover crisp-media"
                 />
               </div>
               <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-14 pb-14 px-6">
@@ -556,8 +571,7 @@ export default function InvitationShell() {
             animate={{ opacity: 1 }}
             exit={{
               opacity: 0,
-              scale: 1.02,
-              filter: "blur(6px)",
+              scale: 1.01,
             }}
             transition={{
               duration: isClosing ? 0.35 : 0.85,

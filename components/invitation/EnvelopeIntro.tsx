@@ -132,8 +132,10 @@ export default function EnvelopeIntro({
         playsInline
         muted={isMuted}
         preload="auto"
+        disablePictureInPicture
+        disableRemotePlayback
         onEnded={handleOpenEnded}
-        className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none transition-opacity duration-300 ${
+        className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none crisp-media transition-opacity duration-300 ${
           playbackState === "closing" || (playbackState === "idle" && hasClosedOnce)
             ? "opacity-0"
             : "opacity-100"
@@ -154,8 +156,10 @@ export default function EnvelopeIntro({
         playsInline
         muted={isMuted}
         preload="auto"
+        disablePictureInPicture
+        disableRemotePlayback
         onEnded={handleCloseEnded}
-        className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none transition-opacity duration-300 ${
+        className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none crisp-media transition-opacity duration-300 ${
           playbackState === "closing" || (playbackState === "idle" && hasClosedOnce)
             ? "opacity-100"
             : "opacity-0"
