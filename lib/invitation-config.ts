@@ -76,6 +76,7 @@ export interface InvitationConfig {
   closing: {
     farewell: string;
     gratitude: string;
+    complimentsFrom?: string;
   };
   assets: {
     envelopeVideo: string;
@@ -230,6 +231,7 @@ export const invitationConfig: InvitationConfig = {
   closing: {
     farewell: "With all our love & gratitude",
     gratitude: "Thank you for being part of our story and blessing our new beginning.",
+    complimentsFrom: "Farhana Farooqui & Family",
   },
 
   assets: {

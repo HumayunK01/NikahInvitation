@@ -556,14 +556,14 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
               </div>
             </section>
 
-            {/* Slide 6: Closing Section (with page.png) */}
+            {/* Slide 6: Countdown & Closing Section (with page.png, height as per need) */}
             <section
               data-slide-index="6"
-              className="relative w-full h-[100dvh] shrink-0 overflow-hidden flex flex-col justify-center items-center"
+              className="relative w-full shrink-0 overflow-hidden flex flex-col justify-center items-center py-14 sm:py-20 min-h-fit"
             >
               <StationeryBackdrop src="/assets/page.png" />
-              <div className="relative z-10 w-full h-full flex flex-col justify-center items-center pt-14 pb-14 px-6">
-                <ClosingSection />
+              <div className="relative z-10 w-full flex flex-col justify-center items-center px-4 sm:px-6">
+                <ClosingSection isActive={targetSlide >= 6 || activeSlide >= 6} />
               </div>
             </section>
           </div>
