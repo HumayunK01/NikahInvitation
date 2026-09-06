@@ -9,6 +9,7 @@ import GoldenConfetti from "@/components/ui/GoldenConfetti";
 import { invitationConfig } from "@/lib/invitation-config";
 import { useLanguage } from "@/lib/language-context";
 import { translations } from "@/lib/translations";
+import { haptics } from "@/lib/haptics";
 
 interface RSVPModalProps {
   isOpen: boolean;
@@ -168,11 +169,13 @@ export default function RSVPModal({
   }, [isOpen, onClose]);
 
   const handleSelectSide = (id: string) => {
+    haptics.tap();
     setFamilySide(id);
     setStep(2);
   };
 
   const handleSelectAttending = (id: string) => {
+    haptics.tap();
     setAttending(id);
     setStep(3);
   };
@@ -183,6 +186,9 @@ export default function RSVPModal({
       setNameError(t.nameError);
       return;
     }
+
+    // Celebratory haptic pulse on mobile
+    haptics.success();
 
     const payload: RSVPData = {
       familySide,

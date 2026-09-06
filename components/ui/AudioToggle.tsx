@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { haptics } from "@/lib/haptics";
 
 interface AudioToggleProps {
   onToggle?: (muted: boolean) => void;
@@ -12,6 +13,7 @@ export default function AudioToggle({ onToggle, isMuted: externalMuted }: AudioT
   const isMuted = externalMuted !== undefined ? externalMuted : internalMuted;
 
   const handleToggle = () => {
+    haptics.toggle();
     const nextState = !isMuted;
     setInternalMuted(nextState);
     onToggle?.(nextState);

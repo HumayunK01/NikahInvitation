@@ -16,7 +16,9 @@ import StationeryBackdrop from "@/components/ui/StationeryBackdrop";
 import SplitReveal from "@/components/animata/preloader/split-reveal";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 import ScrollIndicator from "@/components/ui/ScrollIndicator";
+import FanoosLanterns from "@/components/ui/FanoosLanterns";
 import { LanguageProvider, SupportedLanguage } from "@/lib/language-context";
+import { haptics } from "@/lib/haptics";
 import Lenis from "lenis";
 
 const TOTAL_SLIDES = 7;
@@ -137,6 +139,8 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
   // Orchestrated reset: scroll all the way back to top -> first page outro animation -> envelope closing animation
   const handleResetEnvelope = useCallback(() => {
     if (isResettingRef.current || isClosing) return;
+
+    haptics.tap();
 
     // Immediately stop and reset audio when user resets
     setIsAudioMuted(true);
@@ -605,6 +609,9 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
           }`}
           aria-hidden={!isEnvelopeOpen}
         >
+          {/* Ambient Flickering Islamic Fanoos Lanterns with candlelight glow */}
+          <FanoosLanterns />
+
           {/* Natural Smooth Scrolling Container */}
           <div
             ref={scrollContainerRef}
@@ -708,6 +715,7 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
                     <ScrollIndicator
                       language={language}
                       onClick={() => {
+                        haptics.tap();
                         if (!scrollContainerRef.current) return;
                         const clientHeight = scrollContainerRef.current.clientHeight;
                         if (lenisRef.current) {

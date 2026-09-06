@@ -2,6 +2,7 @@
 
 import React from "react";
 import { SupportedLanguage } from "@/lib/language-context";
+import { haptics } from "@/lib/haptics";
 
 interface LanguageToggleProps {
   language: SupportedLanguage;
@@ -10,6 +11,7 @@ interface LanguageToggleProps {
 
 export default function LanguageToggle({ language, onToggle }: LanguageToggleProps) {
   const handleToggle = () => {
+    haptics.toggle();
     onToggle(language === "en" ? "ur" : "en");
   };
 

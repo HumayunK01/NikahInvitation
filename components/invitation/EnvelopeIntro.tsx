@@ -3,6 +3,7 @@
 import React, { useRef, useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { invitationConfig } from "@/lib/invitation-config";
+import { haptics } from "@/lib/haptics";
 
 interface EnvelopeIntroProps {
   onOpenComplete: () => void;
@@ -36,6 +37,9 @@ export default function EnvelopeIntro({
     (e?: React.MouseEvent | React.TouchEvent) => {
       if (e) e.stopPropagation();
       if (playbackState !== "idle") return;
+
+      // Realistic tactile wax seal release vibration
+      haptics.waxSeal();
 
       // Trigger background audio immediately within this trusted user gesture
       onStartOpen?.();
