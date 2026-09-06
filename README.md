@@ -14,7 +14,7 @@
 
 ---
 
-[✨ Live Preview](#-key-features) • [🚀 Quick Start](#-getting-started) • [⚙️ Configuration](#%EF%B8%8F-customization--configuration) • [📁 Project Structure](#-project-structure) • [🌐 Deployment](#-deployment)
+[✨ Live Preview](https://iqraasharnikah.vercel.app/) • [🚀 Quick Start](#-getting-started) • [⚙️ Configuration](#%EF%B8%8F-customization--configuration) • [📁 Project Structure](#-project-structure) • [🌐 Deployment](#-deployment)
 
 </div>
 
@@ -85,8 +85,8 @@ graph TD
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/your-username/wedding-invitation.git
-   cd wedding-invitation
+   git clone https://github.com/HumayunK01/NikahInvitation.git
+   cd NikahInvitation
    ```
 
 2. **Install dependencies:**
