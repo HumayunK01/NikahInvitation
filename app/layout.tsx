@@ -42,18 +42,41 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://iqra-ashar.wedding"),
   title: `${invitationConfig.couple.bride} & ${invitationConfig.couple.groom} | Wedding Invitation`,
   description: `${invitationConfig.hero.welcomeNote}, ${invitationConfig.couple.bride} and ${invitationConfig.couple.groom} invite you to celebrate their wedding on ${invitationConfig.weddingDate.month} ${invitationConfig.weddingDate.day}, ${invitationConfig.weddingDate.year}.`,
+  icons: {
+    icon: [
+      { url: "/assets/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/assets/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/assets/favicon.png", type: "image/png" },
+    ],
+    apple: [
+      { url: "/assets/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
+  manifest: "/site.webmanifest",
   openGraph: {
     title: `${invitationConfig.couple.bride} & ${invitationConfig.couple.groom} Wedding Invitation`,
     description: `Save the date: ${invitationConfig.weddingDate.dayName}, ${invitationConfig.weddingDate.month} ${invitationConfig.weddingDate.day}, ${invitationConfig.weddingDate.year}.`,
     type: "website",
     images: [
       {
-        url: "/assets/envelope.webp",
+        url: "/assets/og-image.png",
         width: 1200,
         height: 630,
         alt: `${invitationConfig.couple.bride} & ${invitationConfig.couple.groom} Wedding Invitation`,
       },
+      {
+        url: "/assets/og-square.png",
+        width: 800,
+        height: 800,
+        alt: `${invitationConfig.couple.bride} & ${invitationConfig.couple.groom} Wedding Invitation`,
+      },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${invitationConfig.couple.bride} & ${invitationConfig.couple.groom} Wedding Invitation`,
+    description: `Save the date: ${invitationConfig.weddingDate.dayName}, ${invitationConfig.weddingDate.month} ${invitationConfig.weddingDate.day}, ${invitationConfig.weddingDate.year}.`,
+    images: ["/assets/og-image.png"],
   },
 };
 
