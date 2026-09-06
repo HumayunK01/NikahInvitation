@@ -68,15 +68,15 @@ export function SingleLantern({
         <circle cx="3" cy={chainLength * 0.7} r="1.6" fill="#b59560" stroke="#6e5124" strokeWidth="0.5" />
       </svg>
 
-      {/* Ambient Pulsing Warm Halo on the stationery */}
+      {/* Ambient Pulsing Warm Halo on the stationery - centered on flame */}
       <div
         style={{
-          width: width * 3.4,
-          height: height * 1.8,
-          top: chainLength + height * 0.25,
-          left: `calc(50% - ${(width * 3.4) / 2}px)`,
+          width: width * 2.2,
+          height: width * 2.2,
+          top: chainLength + height * 0.49 - (width * 2.2) / 2,
+          left: `calc(50% - ${(width * 2.2) / 2}px)`,
         }}
-        className="absolute rounded-full bg-[radial-gradient(circle,rgba(245,180,90,0.32)_0%,rgba(215,145,55,0.14)_45%,transparent_75%)] animate-[lantern-ambient-glow_3.6s_ease-in-out_infinite] pointer-events-none blur-sm"
+        className="absolute rounded-full bg-[radial-gradient(circle,rgba(245,180,90,0.28)_0%,rgba(215,145,55,0.1)_45%,transparent_70%)] animate-[lantern-ambient-glow_3.6s_ease-in-out_infinite] pointer-events-none blur-xs"
       />
 
       {/* Ornate Islamic Lantern (Fanoos) Body */}
@@ -202,25 +202,25 @@ export function SingleLantern({
  */
 export default function FanoosLanterns() {
   return (
-    <div className="absolute inset-x-0 top-0 pointer-events-none z-30 flex justify-between px-2 sm:px-4 overflow-visible">
-      {/* Left Lantern (Slightly longer chain for natural organic asymmetry) */}
+    <div className="absolute inset-x-0 top-0 pointer-events-none z-30 flex justify-between px-1.5 sm:px-3 overflow-visible">
+      {/* Left Lantern - raised chain, compact elegant scale */}
       <SingleLantern
         side="left"
-        chainLength={48}
-        width={38}
-        height={80}
+        chainLength={12}
+        width={26}
+        height={56}
         swayDelay={0}
-        className="opacity-90 sm:opacity-95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.18)]"
+        className="opacity-90 sm:opacity-95 drop-shadow-[0_2px_6px_rgba(0,0,0,0.18)]"
       />
 
-      {/* Right Lantern (Offset timing and complementary chain length) */}
+      {/* Right Lantern - raised chain, complementary scale */}
       <SingleLantern
         side="right"
-        chainLength={58}
-        width={38}
-        height={80}
-        swayDelay={1.4}
-        className="opacity-90 sm:opacity-95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.18)]"
+        chainLength={18}
+        width={26}
+        height={56}
+        swayDelay={1.2}
+        className="opacity-90 sm:opacity-95 drop-shadow-[0_2px_6px_rgba(0,0,0,0.18)]"
       />
     </div>
   );
