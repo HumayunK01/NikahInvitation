@@ -106,7 +106,7 @@ graph TD
    MAPBOX_STYLE=mapbox/outdoors-v12
 
    # WhatsApp Host RSVP Recipient (country code + number without symbols)
-   WHATSAPP_NUMBER=919152721689
+   WHATSAPP_NUMBER=91876543210
    ```
 
 4. **Run the Development Server:**
