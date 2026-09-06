@@ -38,10 +38,18 @@ const notoNastaliqUrdu = Noto_Nastaliq_Urdu({
   display: "swap",
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "https://iqraasharnikah.vercel.app");
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://iqra-ashar.wedding"),
-  title: `${invitationConfig.couple.bride} & ${invitationConfig.couple.groom} | Wedding Invitation`,
-  description: `${invitationConfig.hero.welcomeNote}, ${invitationConfig.couple.bride} and ${invitationConfig.couple.groom} invite you to celebrate their wedding on ${invitationConfig.weddingDate.month} ${invitationConfig.weddingDate.day}, ${invitationConfig.weddingDate.year}.`,
+  metadataBase: new URL(siteUrl),
+  title: "Iqra & Ashar Nikah Invitation",
+  description: "You're invited to celebrate with us on November 09, 2026 • Mumbra, Maharashtra",
   icons: {
     icon: [
       { url: "/assets/favicon-16x16.png", sizes: "16x16", type: "image/png" },
@@ -54,29 +62,33 @@ export const metadata: Metadata = {
   },
   manifest: "/site.webmanifest",
   openGraph: {
-    title: `${invitationConfig.couple.bride} & ${invitationConfig.couple.groom} Wedding Invitation`,
-    description: `Save the date: ${invitationConfig.weddingDate.dayName}, ${invitationConfig.weddingDate.month} ${invitationConfig.weddingDate.day}, ${invitationConfig.weddingDate.year}.`,
+    title: "Iqra & Ashar Nikah Invitation",
+    description: "You're invited to celebrate with us on November 09, 2026 • Mumbra, Maharashtra",
+    url: siteUrl,
+    siteName: "Iqra & Ashar Nikah Invitation",
     type: "website",
     images: [
       {
-        url: "/assets/og-image.png",
+        url: "/assets/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: `${invitationConfig.couple.bride} & ${invitationConfig.couple.groom} Wedding Invitation`,
+        type: "image/jpeg",
+        alt: "Iqra & Ashar Nikah Invitation",
       },
       {
-        url: "/assets/og-square.png",
+        url: "/assets/og-square.jpg",
         width: 800,
         height: 800,
-        alt: `${invitationConfig.couple.bride} & ${invitationConfig.couple.groom} Wedding Invitation`,
+        type: "image/jpeg",
+        alt: "Iqra & Ashar Nikah Invitation",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${invitationConfig.couple.bride} & ${invitationConfig.couple.groom} Wedding Invitation`,
-    description: `Save the date: ${invitationConfig.weddingDate.dayName}, ${invitationConfig.weddingDate.month} ${invitationConfig.weddingDate.day}, ${invitationConfig.weddingDate.year}.`,
-    images: ["/assets/og-image.png"],
+    title: "Iqra & Ashar Nikah Invitation",
+    description: "You're invited to celebrate with us on November 09, 2026 • Mumbra, Maharashtra",
+    images: ["/assets/og-image.jpg"],
   },
 };
 
