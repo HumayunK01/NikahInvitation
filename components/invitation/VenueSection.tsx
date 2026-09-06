@@ -6,6 +6,7 @@ import { invitationConfig } from "@/lib/invitation-config";
 import DecorativeDivider from "@/components/ui/DecorativeDivider";
 import { useLanguage } from "@/lib/language-context";
 import { translations } from "@/lib/translations";
+import { haptics } from "@/lib/haptics";
 
 interface VenueSectionProps {
   isActive?: boolean;
@@ -25,6 +26,7 @@ export default function VenueSection({
   const [copied, setCopied] = useState(false);
 
   const handleCopyAddress = useCallback(async () => {
+    haptics.tap();
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(fullAddress);
@@ -210,6 +212,40 @@ export default function VenueSection({
             {copied ? t.addressCopied : t.tapToCopy}
           </span>
         </button>
+
+        {/* 6. Prominent Luxury "Get Directions" Button */}
+        <div className="mt-3.5 flex justify-center w-full">
+          <a
+            href={venue.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => haptics.tap()}
+            className="group relative inline-flex items-center justify-center gap-2.5 px-6 py-2.5 sm:px-7 sm:py-3 rounded-full text-[11px] sm:text-xs font-sans tracking-[0.22em] uppercase font-semibold text-[#22140d] bg-gradient-to-b from-[#ffffff] via-[#faf6ef] to-[#efe2ce] border-[1.8px] border-[#b59560] ring-1 ring-[#dfca9b]/80 shadow-[0_4px_16px_rgba(40,25,18,0.14),0_2px_4px_rgba(181,149,96,0.25)] hover:shadow-[0_8px_22px_rgba(40,25,18,0.2),0_0_12px_rgba(181,149,96,0.4)] hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 overflow-hidden cursor-pointer"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="text-[#9c7c44] group-hover:scale-110 transition-transform duration-300 shrink-0"
+            >
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span
+              className={`${
+                isUrdu ? "font-urdu text-[12px] sm:text-[13px] leading-tight font-semibold" : "font-sans tracking-[0.22em] uppercase font-semibold"
+              } text-[#22140d]`}
+            >
+              {isUrdu ? "گوگل میپس میں کھولیں" : "GET DIRECTIONS"}
+            </span>
+          </a>
+        </div>
       </div>
     </div>
   );

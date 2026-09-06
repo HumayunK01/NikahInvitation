@@ -7,6 +7,7 @@ import { invitationConfig } from "@/lib/invitation-config";
 import DecorativeDivider from "@/components/ui/DecorativeDivider";
 import { useLanguage } from "@/lib/language-context";
 import { translations } from "@/lib/translations";
+import { haptics } from "@/lib/haptics";
 
 type TabId = "nikah" | "location";
 
@@ -61,35 +62,33 @@ export default function EventsSection({
       </div>
 
       {/* 2. Embedded Navigation Pills: NIKAH | LOCATION */}
-      <div className="flex items-center justify-center gap-3 my-1 no-scrollbar w-full">
-        {tabs.map((tab) => {
-          const isCurrent = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`relative px-5 py-2 rounded-full text-[10px] sm:text-[11px] ${
-                isUrdu ? "font-urdu text-[11.5px] sm:text-[12.5px] leading-none" : "font-sans tracking-[0.2em] uppercase font-medium"
-              } transition-all duration-300 active:scale-[0.98] ${
-                isCurrent
-                  ? "bg-[#2a1d17] text-[#faf8f5] border-[1.5px] border-[#b59560] shadow-[inset_0_1.5px_2.5px_rgba(0,0,0,0.35),0_1px_1.5px_rgba(255,255,255,0.9),0_0_12px_rgba(181,149,96,0.25)] scale-[1.02]"
-                  : "bg-[#2a1d17]/[0.035] text-[#5c443b] hover:text-[#231510] hover:bg-[#2a1d17]/[0.065] border border-[#b59560]/45 shadow-[inset_0_1px_2px_rgba(42,29,23,0.12),0_1px_1px_rgba(255,255,255,0.85)]"
-              }`}
-            >
-              {/* Inner deboss hairline for inactive pill */}
-              {!isCurrent && (
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-[2.5px] rounded-full border border-[#b59560]/20 pointer-events-none"
-                />
-              )}
-              <span className={isCurrent ? "drop-shadow-[0_1px_0.5px_rgba(0,0,0,0.5)]" : "paper-ink-text"}>
-                {tab.label}
-              </span>
-            </button>
-          );
-        })}
+      <div className="flex items-center justify-center my-1.5 w-full">
+        <div className="inline-flex items-center justify-center gap-1.5 p-1.5 rounded-full bg-[#2a1d17]/[0.06] border border-[#b59560]/45 shadow-[inset_0_1.5px_3px_rgba(42,29,23,0.12),0_1px_2px_rgba(255,255,255,0.85)]">
+          {tabs.map((tab) => {
+            const isCurrent = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  haptics.tap();
+                  setActiveTab(tab.id);
+                }}
+                className={`relative px-5 py-2 sm:px-6 sm:py-2.5 rounded-full text-[11px] sm:text-xs cursor-pointer ${
+                  isUrdu ? "font-urdu text-[12px] sm:text-[13px] leading-none" : "font-sans tracking-[0.22em] uppercase font-semibold"
+                } transition-all duration-300 active:scale-[0.97] ${
+                  isCurrent
+                    ? "bg-gradient-to-b from-[#2d201a] via-[#241712] to-[#180f0b] text-[#faf6ee] border-[1.5px] border-[#c8a568] shadow-[0_3px_10px_rgba(36,23,18,0.35),0_0_12px_rgba(181,149,96,0.3)] scale-[1.02]"
+                    : "bg-white/85 text-[#4e382e] hover:text-[#1c120c] hover:bg-white border border-[#b59560]/35 shadow-xs"
+                }`}
+              >
+                <span className={isCurrent ? "drop-shadow-[0_1px_0.5px_rgba(0,0,0,0.6)]" : "paper-ink-text"}>
+                  {tab.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* 3. Active Tab Content - Symmetrically centered card with balanced dimensions */}

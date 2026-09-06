@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { motion } from "motion/react";
 import { invitationConfig } from "@/lib/invitation-config";
 import DecorativeDivider from "@/components/ui/DecorativeDivider";
 import RSVPModal, { RSVPData } from "./RSVPModal";
 import { useLanguage } from "@/lib/language-context";
 import { translations } from "@/lib/translations";
+import { haptics } from "@/lib/haptics";
 
 interface RSVPSectionProps {
   isActive?: boolean;
@@ -110,37 +112,56 @@ export default function RSVPSection({
             {isUrdu ? t.deadline : rsvp.deadline}
           </span>
 
-          {/* Embedded Letterpress "Confirm Presence" Trigger Button */}
+          {/* Radiant Royal Gold "Confirm Presence" CTA Button */}
           <button
             type="button"
-            onClick={() => setIsModalOpen(true)}
+            onClick={() => {
+              haptics.tap();
+              setIsModalOpen(true);
+            }}
             aria-haspopup="dialog"
-            className="group relative inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full text-[11px] sm:text-xs font-sans tracking-[0.22em] uppercase font-medium text-[#2a1d17] hover:text-[#110905] bg-[#2a1d17]/[0.035] hover:bg-[#2a1d17]/[0.065] border-[1.5px] border-[#b59560] hover:border-[#c8a568] shadow-[0_0_8px_rgba(181,149,96,0.25),inset_0_1.5px_3px_rgba(42,29,23,0.14),inset_0_-1px_1.5px_rgba(255,255,255,0.8),0_1px_1.5px_rgba(255,255,255,0.9)] hover:shadow-[0_0_16px_rgba(181,149,96,0.4),inset_0_1px_2px_rgba(42,29,23,0.1),0_1px_1.5px_rgba(255,255,255,0.95)] transition-all duration-300 active:scale-[0.98] mt-4"
+            className="group relative inline-flex items-center justify-center gap-3 px-8 py-3.5 sm:px-9 sm:py-4 rounded-full text-xs sm:text-[13px] font-sans tracking-[0.24em] uppercase font-bold text-[#1a0f08] bg-gradient-to-r from-[#9c793f] via-[#c9a665] to-[#9c793f] border-[1.8px] border-[#fae8c8] ring-1 ring-[#8c6f3d]/60 shadow-[0_8px_26px_-4px_rgba(156,121,63,0.5),0_3px_8px_rgba(35,20,12,0.25)] hover:shadow-[0_12px_32px_-4px_rgba(156,121,63,0.7),0_0_20px_rgba(235,205,145,0.6)] hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 mt-5 cursor-pointer overflow-hidden"
           >
+            {/* Animated Luminous Shimmer Sweep */}
+            <motion.div
+              animate={{ x: ["-150%", "260%"] }}
+              transition={{
+                duration: 2.8,
+                repeat: Infinity,
+                repeatDelay: 1.8,
+                ease: "easeInOut",
+              }}
+              className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/80 to-transparent -skew-x-25 pointer-events-none"
+            />
+
             {/* Inner debossed gold hairline ring */}
             <span
               aria-hidden="true"
-              className="absolute inset-[3px] rounded-full border border-[#b59560]/50 pointer-events-none group-hover:border-[#b59560]/85 transition-colors duration-300"
+              className="absolute inset-[3px] rounded-full border border-[#fef3db]/60 pointer-events-none group-hover:border-[#ffffff]/90 transition-colors duration-300"
             />
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="13"
-              height="13"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="text-[#9c7c44] group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.7)]"
-            >
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-              <polyline points="22 4 12 14.01 9 11.01" />
-            </svg>
+
+            <div className="w-5 h-5 rounded-full bg-[#20130b] flex items-center justify-center shrink-0 relative z-10 shadow-xs">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="11"
+                height="11"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="text-[#f5d9a0] group-hover:scale-110 transition-transform duration-300"
+              >
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+            </div>
+
             <span
               className={`${
-                isUrdu ? "font-urdu text-[11.5px] sm:text-[12.5px] leading-tight tracking-normal" : "paper-ink-text"
-              } drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]`}
+                isUrdu ? "font-urdu text-[13.5px] sm:text-[14.5px] leading-tight tracking-normal font-bold" : "font-sans tracking-[0.24em] uppercase font-bold"
+              } relative z-10 text-[#1a0f08] drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.4)]`}
             >
               {savedResponse ? t.updateResponse : t.confirmPresence}
             </span>

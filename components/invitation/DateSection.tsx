@@ -1,9 +1,11 @@
 "use client";
 
 import React from "react";
+import { motion } from "motion/react";
 import { invitationConfig } from "@/lib/invitation-config";
 import { useLanguage } from "@/lib/language-context";
 import { translations } from "@/lib/translations";
+import { haptics } from "@/lib/haptics";
 
 interface DateSectionProps {
   isActive?: boolean;
@@ -113,30 +115,44 @@ export default function DateSection({
           </span>
         </div>
 
-        {/* 4. Luxury Embedded Letterpress "Add to Calendar" Button */}
+        {/* 4. Luxury Elevated "Add to Calendar" Button */}
         <div className="mt-7 mb-6 sm:mt-9 sm:mb-8 flex justify-center w-full">
           <a
             href={gcalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative inline-flex items-center justify-center gap-2.5 px-6 py-2.5 sm:px-7 sm:py-3 rounded-full text-[11px] sm:text-xs font-sans tracking-[0.22em] uppercase font-medium text-[#2a1d17] hover:text-[#110905] bg-[#2a1d17]/[0.035] hover:bg-[#2a1d17]/[0.065] border-[1.5px] border-[#b59560] hover:border-[#c8a568] shadow-[0_0_8px_rgba(181,149,96,0.25),inset_0_1.5px_3px_rgba(42,29,23,0.14),inset_0_-1px_1.5px_rgba(255,255,255,0.8),0_1px_1.5px_rgba(255,255,255,0.9)] hover:shadow-[0_0_16px_rgba(181,149,96,0.4),inset_0_1px_2px_rgba(42,29,23,0.1),0_1px_1.5px_rgba(255,255,255,0.95)] transition-all duration-300 active:scale-[0.98]"
+            onClick={() => haptics.tap()}
+            className="group relative inline-flex items-center justify-center gap-3 px-7 py-3 sm:px-8 sm:py-3.5 rounded-full text-[11.5px] sm:text-[12.5px] font-sans tracking-[0.24em] uppercase font-semibold text-[#22140d] bg-gradient-to-b from-[#ffffff] via-[#faf6ef] to-[#efe2ce] border-[1.8px] border-[#b59560] ring-1 ring-[#dfca9b]/80 shadow-[0_6px_20px_-2px_rgba(40,25,18,0.18),0_2px_6px_rgba(181,149,96,0.3)] hover:shadow-[0_10px_26px_-2px_rgba(40,25,18,0.25),0_0_16px_rgba(181,149,96,0.45)] hover:scale-[1.03] active:scale-[0.97] transition-all duration-300 overflow-hidden cursor-pointer"
           >
+            {/* Animated Luminous Shimmer Sweep */}
+            <motion.div
+              animate={{ x: ["-150%", "260%"] }}
+              transition={{
+                duration: 3.2,
+                repeat: Infinity,
+                repeatDelay: 2,
+                ease: "easeInOut",
+              }}
+              className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/80 to-transparent -skew-x-25 pointer-events-none"
+            />
+
             {/* Inner concentric gold hairline border */}
             <span
               aria-hidden="true"
-              className="absolute inset-[3px] rounded-full border border-[#b59560]/50 pointer-events-none group-hover:border-[#b59560]/85 transition-colors duration-300"
+              className="absolute inset-[3px] rounded-full border border-[#b59560]/45 pointer-events-none group-hover:border-[#b59560]/85 transition-colors duration-300"
             />
+
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              width="14"
-              height="14"
+              width="15"
+              height="15"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.6"
+              strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="text-[#9c7c44] group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.7)]"
+              className="text-[#9c7c44] group-hover:scale-110 transition-transform duration-300 relative z-10 shrink-0 drop-shadow-[0_1px_1px_rgba(255,255,255,0.8)]"
             >
               <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
               <line x1="16" x2="16" y1="2" y2="6" />
@@ -147,8 +163,8 @@ export default function DateSection({
             </svg>
             <span
               className={`${
-                isUrdu ? "font-urdu text-[11.5px] sm:text-[12.5px] leading-tight tracking-normal" : "font-sans tracking-[0.22em] uppercase"
-              } paper-ink-text drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.8)]`}
+                isUrdu ? "font-urdu text-[12.5px] sm:text-[13.5px] leading-tight tracking-normal font-semibold" : "font-sans tracking-[0.24em] uppercase font-semibold"
+              } relative z-10 text-[#22140d] drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.7)]`}
             >
               {t.addToCalendar}
             </span>
