@@ -65,6 +65,8 @@ export const viewport: Viewport = {
   themeColor: "#26201e",
 };
 
+import InspectProtection from "@/components/ui/InspectProtection";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -80,6 +82,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-[100dvh] h-[100dvh] overflow-hidden antialiased bg-[#1a1615] text-[#342621]"
       >
+        <InspectProtection />
         {children}
       </body>
     </html>
