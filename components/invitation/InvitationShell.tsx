@@ -15,6 +15,7 @@ import AudioToggle from "@/components/ui/AudioToggle";
 import StationeryBackdrop from "@/components/ui/StationeryBackdrop";
 import SplitReveal from "@/components/animata/preloader/split-reveal";
 import LanguageToggle from "@/components/ui/LanguageToggle";
+import ScrollIndicator from "@/components/ui/ScrollIndicator";
 import { LanguageProvider, SupportedLanguage } from "@/lib/language-context";
 import Lenis from "lenis";
 
@@ -699,6 +700,26 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
                   isVisible={isEnvelopeOpen}
                 />
               </div>
+
+              {/* Floating Scroll Indicator on Slide 0 */}
+              <AnimatePresence>
+                {isEnvelopeOpen && !isClosing && !isFirstPageOutro && activeSlide === 0 && targetSlide === 0 && (
+                  <div className="absolute bottom-5 sm:bottom-7 left-0 right-0 z-20 flex justify-center pointer-events-auto">
+                    <ScrollIndicator
+                      language={language}
+                      onClick={() => {
+                        if (!scrollContainerRef.current) return;
+                        const clientHeight = scrollContainerRef.current.clientHeight;
+                        if (lenisRef.current) {
+                          lenisRef.current.scrollTo(clientHeight, { duration: 0.95 });
+                        } else {
+                          scrollContainerRef.current.scrollTo({ top: clientHeight, behavior: "smooth" });
+                        }
+                      }}
+                    />
+                  </div>
+                )}
+              </AnimatePresence>
             </section>
 
             {/* Slide 1: Formal Invitation Card (Second Page with background.webp - Glides ON TOP of Slide 0) */}

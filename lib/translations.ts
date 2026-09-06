@@ -2,6 +2,7 @@ export const translations = {
   en: {
     tapToOpen: "Tap to Open",
     replayEnvelope: "Close and replay envelope",
+    scrollToView: "Scroll to view",
     hero: {
       bride: "Iqra Shaikh",
       brideParents: "D/o. Late Mr. Asad Shaikh",
@@ -111,6 +112,7 @@ export const translations = {
   ur: {
     tapToOpen: "کھولنے کے لیے ٹیپ کریں",
     replayEnvelope: "لفافہ بند کریں اور دوبارہ کھولیں",
+    scrollToView: "نیچے اسکرول کریں",
     hero: {
       bride: "اقراء شیخ",
       brideParents: "بنت مرحوم جناب اسد شیخ",
