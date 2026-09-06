@@ -63,6 +63,56 @@ export async function fetchQuestionsFromBackend(): Promise<BackendQuestion[] | n
   }
 }
 
+export interface RSVPRecord {
+  id: number;
+  guest_name: string;
+  family_side: string;
+  attending: string;
+  answers: Record<string, any>;
+  submitted_at: string;
+}
+
+export interface RSVPStats {
+  total: number;
+  attending: number;
+  notAttending: number;
+  brideSide: number;
+  groomSide: number;
+  bothSides: number;
+}
+
+export interface FetchRSVPsResponse {
+  success: boolean;
+  stats: RSVPStats;
+  data: RSVPRecord[];
+}
+
+export async function fetchRSVPsFromBackend(): Promise<FetchRSVPsResponse | null> {
+  try {
+    const res = await fetch("/api/rsvps", {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+      },
+      cache: "no-store",
+    });
+
+    if (!res.ok) {
+      console.warn(`Failed to fetch RSVPs: HTTP ${res.status}`);
+      return null;
+    }
+
+    const json = await res.json();
+    if (json && json.success) {
+      return json;
+    }
+    return null;
+  } catch (err) {
+    console.warn("Backend RSVPs fetch error:", (err as Error).message);
+    return null;
+  }
+}
+
 export async function submitRSVPToBackend(payload: SubmitRSVPPayload): Promise<boolean> {
   try {
     const res = await fetch("/api/rsvps", {
@@ -84,3 +134,4 @@ export async function submitRSVPToBackend(payload: SubmitRSVPPayload): Promise<b
     return false;
   }
 }
+
