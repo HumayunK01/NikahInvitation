@@ -13,7 +13,7 @@ import RSVPSection from "@/components/invitation/RSVPSection";
 import ClosingSection from "@/components/invitation/ClosingSection";
 import AudioToggle from "@/components/ui/AudioToggle";
 import StationeryBackdrop from "@/components/ui/StationeryBackdrop";
-import LuxuryPreloader from "@/components/ui/LuxuryPreloader";
+import SplitReveal from "@/components/animata/preloader/split-reveal";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 import { LanguageProvider, SupportedLanguage } from "@/lib/language-context";
 import Lenis from "lenis";
@@ -516,9 +516,31 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
   return (
     <LanguageProvider language={language} setLanguage={setLanguage}>
       <div className="h-[100dvh] max-h-[100dvh] w-full flex items-center justify-center desktop-ambient-bg overflow-hidden select-none">
-        {/* Royal Wedding Luxury Preloader */}
+        {/* Split Reveal Preloader */}
         {isPreloaderActive && (
-          <LuxuryPreloader onLoadingComplete={() => setIsPreloaderActive(false)} />
+          <SplitReveal
+            onComplete={() => setIsPreloaderActive(false)}
+            backgroundColor="#181311"
+            foregroundColor="#b59560"
+            revealDuration={0.85}
+            progressFadeMs={280}
+            holdMs={240}
+            zIndex={999999}
+          >
+            <SplitReveal.Images
+              urls={[
+                invitationConfig.assets.envelopePoster || "/assets/envelope.webp",
+                invitationConfig.assets.invitationBackground || "/assets/background.webp",
+                invitationConfig.assets.pageBackground || "/assets/page.webp",
+                invitationConfig.assets.firstPagePoster || "/assets/firstpage_poster.jpg",
+              ]}
+            />
+            <SplitReveal.Overlay>
+              <SplitReveal.Shutter side="top" />
+              <SplitReveal.Shutter side="bottom" />
+              <SplitReveal.Progress />
+            </SplitReveal.Overlay>
+          </SplitReveal>
         )}
 
         {/* Floating Replay Envelope Button (top-left, visible after envelope opens) */}
@@ -752,9 +774,9 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
         </div>
       </main>
 
-      {/* Full-Screen Envelope Intro Scene (Active after Preloader, Edge-to-edge on mobile, luxury centered frame on desktop matching the card) */}
+      {/* Full-Screen Envelope Intro Scene (Active and revealed when Preloader shutters split open) */}
       <AnimatePresence mode="wait">
-        {!isPreloaderActive && (!isEnvelopeOpen || isClosing) && (
+        {(!isEnvelopeOpen || isClosing) && (
           <motion.div
             key="envelope-intro"
             initial={isClosing ? { opacity: 0 } : false}
