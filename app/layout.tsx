@@ -98,6 +98,7 @@ export const viewport: Viewport = {
   maximumScale: 5,
   viewportFit: "cover",
   themeColor: "#26201e",
+  colorScheme: "light",
 };
 
 import InspectProtection from "@/components/ui/InspectProtection";
