@@ -8,6 +8,7 @@ import { pool, query } from "./db.js";
 import questionsRouter from "./routes/questions.js";
 import rsvpsRouter from "./routes/rsvps.js";
 import mapRouter from "./routes/map.js";
+import healthRouter from "./routes/health.js";
 import { seedQuestions } from "./seed.js";
 
 dotenv.config();
@@ -47,36 +48,23 @@ app.use(
 
 app.use(express.json());
 
-// Basic Root & Health check
+// Basic Root info
 app.get("/", (req: Request, res: Response) => {
   res.json({
     name: "Wedding Invitation API",
     status: "healthy",
     version: "1.0.0",
     docs: {
-      health: "/api/health",
+      health: "/health (or /api/health)",
       questions: "/api/questions",
       rsvps: "/api/rsvps",
     },
   });
 });
 
-app.get("/api/health", async (req: Request, res: Response) => {
-  try {
-    const dbCheck = await query("SELECT NOW() as current_time");
-    res.json({
-      status: "ok",
-      database: "connected",
-      timestamp: dbCheck.rows[0].current_time,
-    });
-  } catch (error: any) {
-    res.status(500).json({
-      status: "error",
-      database: "disconnected",
-      message: error?.message || "Database connection error",
-    });
-  }
-});
+// Health check routes (supports both /health and /api/health)
+app.use("/health", healthRouter);
+app.use("/api/health", healthRouter);
 
 // Mount Routes
 app.use("/api/questions", questionsRouter);
