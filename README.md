@@ -3,7 +3,7 @@
 # 💍 Iqra & Ashar — Digital Wedding & Nikah Invitation
 
 <p align="center">
-  <em>An ultra-luxurious, bilingual digital wedding invitation experience featuring cinematic video transitions, smooth card-deck scrolling, traditional Urdu calligraphy, and instant WhatsApp RSVP.</em>
+  <em>An ultra-luxurious, bilingual digital wedding invitation experience featuring cinematic video transitions, smooth card-deck scrolling, traditional Urdu calligraphy, dynamic questions, and a PostgreSQL backend RSVP.</em>
 </p>
 
 [![Live Preview](https://img.shields.io/badge/Live_Demo-iqraasharnikah.vercel.app-gold?style=for-the-badge&logo=vercel)](https://iqraasharnikah.vercel.app/)
@@ -35,7 +35,7 @@
 | ⏳ **Live Countdown Timer** | Dynamic real-time countdown calculating days, hours, minutes, and seconds until the Nikah ceremony. |
 | 📅 **1-Tap Calendar Integration** | Generates instant "Add to Calendar" links for Google Calendar, Apple iCal, and Microsoft Outlook (`.ics`). |
 | 📍 **Venue & Directions** | Embedded Mapbox visual map with GPS coordinates and direct 1-tap Google Maps directions to Diamond Banquet Hall in Mumbra, Thane. |
-| 💬 **Interactive WhatsApp RSVP** | Custom RSVP modal allowing guests to select their attendance, specify party size, write personalized blessings, and send a pre-formatted message directly to the hosts on WhatsApp. |
+| 💬 **PostgreSQL Backend RSVP** | Multi-step RSVP modal with dynamic questions fetched from PostgreSQL, instant validation, celebration confetti, and automatic database persistence. |
 | 📱 **Responsive Presentation** | Full-screen on mobile devices; elegant 9:16 framed card with blurred ambient backdrop and soft shadows on desktop screens. |
 
 ---
@@ -50,7 +50,7 @@ graph TD
     D --> E[Slide 2: Save the Date & Calendar Sync]
     E --> F[Slide 3: Nikah Ceremony & Dress Code]
     F --> G[Slide 4: Diamond Banquet Hall Venue & Maps]
-    G --> H[Slide 5: Interactive WhatsApp RSVP]
+    G --> H[Slide 5: Interactive PostgreSQL RSVP]
     H --> I[Slide 6: Live Countdown & Family Duas]
 ```
 
@@ -74,9 +74,9 @@ graph TD
 - **Venue:** Diamond Banquet Hall, Khadi Machine Rd, Tetavli, Kausa, Mumbra, Thane, Maharashtra 400612.
 - **Details:** Valet parking availability, interactive Mapbox view, and 1-tap Google Maps directions.
 
-### 6. Slide 5: WhatsApp RSVP Modal
-- **Modal Controls:** Guest attendance toggle (Attending / Regretfully Declining), party size counter (1 to 10+ guests), and custom blessings text box.
-- **Action:** Formats and launches WhatsApp with a customized message directly to the hosts.
+### 6. Slide 5: PostgreSQL RSVP Modal
+- **Modal Controls:** Multi-step questionnaire dynamically loaded from PostgreSQL (Family side, attendance confirmation, guest name).
+- **Action:** Validates responses and persists submissions directly to PostgreSQL database with live stats.
 
 ### 7. Slide 6: Countdown & Closing Duas
 - **Countdown:** Real-time ticking counter (Days, Hours, Minutes, Seconds).
@@ -120,8 +120,8 @@ cp .env.example .env.local
 MAPBOX_TOKEN=pk.your_mapbox_token_here
 MAPBOX_STYLE=mapbox/outdoors-v12
 
-# WhatsApp Host RSVP Recipient (country code + number without plus sign)
-WHATSAPP_NUMBER=919152721689
+# Backend API URL (for local dev: http://localhost:5000, for Render: https://your-backend.onrender.com)
+NEXT_PUBLIC_BACKEND_URL=http://localhost:5000
 
 # Production URL for OpenGraph metadata (optional, falls back automatically)
 NEXT_PUBLIC_SITE_URL=https://iqraasharnikah.vercel.app
@@ -187,7 +187,7 @@ export const invitationConfig: InvitationConfig = {
 │   │   ├── EventsSection.tsx    # Slide 3 Nikah ceremony schedule
 │   │   ├── VenueSection.tsx     # Slide 4 Mapbox & Diamond Banquet Hall
 │   │   ├── RSVPSection.tsx      # Slide 5 RSVP landing section
-│   │   ├── RSVPModal.tsx        # WhatsApp interactive guest RSVP modal
+│   │   ├── RSVPModal.tsx        # Multi-step guest RSVP modal connected to PostgreSQL
 │   │   └── ClosingSection.tsx   # Slide 6 Countdown timer & family duas
 │   ├── ui/
 │   │   ├── AudioToggle.tsx      # Floating audio mute/unmute button

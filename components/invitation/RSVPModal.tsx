@@ -10,12 +10,12 @@ import { invitationConfig } from "@/lib/invitation-config";
 import { useLanguage } from "@/lib/language-context";
 import { translations } from "@/lib/translations";
 import { haptics } from "@/lib/haptics";
+import { fetchQuestionsFromBackend, submitRSVPToBackend, BackendQuestion } from "@/lib/api";
 
 interface RSVPModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess?: () => void;
-  whatsappNumber?: string;
 }
 
 export interface RSVPData {
@@ -65,7 +65,6 @@ export default function RSVPModal({
   isOpen,
   onClose,
   onSuccess,
-  whatsappNumber,
 }: RSVPModalProps) {
   const { language } = useLanguage();
   const isUrdu = language === "ur";
@@ -79,46 +78,82 @@ export default function RSVPModal({
   const [nameError, setNameError] = useState<string>("");
   const [confettiTrigger, setConfettiTrigger] = useState<number>(0);
   const [mounted, setMounted] = useState(false);
-
-  const familyOptions = [
-    {
-      id: "bride",
-      label: t.sides.bride.label,
-      subtitle: t.sides.bride.subtitle,
-      icon: "/assets/bride.webp",
-    },
-    {
-      id: "groom",
-      label: t.sides.groom.label,
-      subtitle: t.sides.groom.subtitle,
-      icon: "/assets/groom.webp",
-    },
-    {
-      id: "both",
-      label: t.sides.both.label,
-      subtitle: t.sides.both.subtitle,
-      icon: "/assets/friends.webp",
-    },
-  ];
-
-  const attendanceOptions = [
-    {
-      id: "yes",
-      label: t.attendance.yes.label,
-      subtitle: t.attendance.yes.subtitle,
-      icon: "/assets/dua.webp",
-    },
-    {
-      id: "no",
-      label: t.attendance.no.label,
-      subtitle: t.attendance.no.subtitle,
-      icon: "/assets/afar.webp",
-    },
-  ];
+  const [backendQuestions, setBackendQuestions] = useState<BackendQuestion[] | null>(null);
 
   useEffect(() => {
     setMounted(true);
+    fetchQuestionsFromBackend().then((qs) => {
+      if (qs && qs.length > 0) {
+        setBackendQuestions(qs);
+      }
+    });
   }, []);
+
+  const q1 = backendQuestions?.find((q) => q.step_number === 1 || q.slug === "family_side");
+  const q2 = backendQuestions?.find((q) => q.step_number === 2 || q.slug === "attending");
+  const q3 = backendQuestions?.find((q) => q.step_number === 3 || q.slug === "guest_name");
+
+  const q1Eyebrow = q1 ? (isUrdu ? q1.eyebrow_ur : q1.eyebrow_en) : t.step1Eyebrow;
+  const q1Title = q1 ? (isUrdu ? q1.title_ur : q1.title_en) : t.step1Title;
+
+  const q2Eyebrow = q2 ? (isUrdu ? q2.eyebrow_ur : q2.eyebrow_en) : t.step2Eyebrow;
+  const q2Title = q2 ? (isUrdu ? q2.title_ur : q2.title_en) : t.step2Title;
+
+  const q3Eyebrow = q3 ? (isUrdu ? q3.eyebrow_ur : q3.eyebrow_en) : t.step3Eyebrow;
+  const q3Title = q3 ? (isUrdu ? q3.title_ur : q3.title_en) : t.step3Title;
+  const q3Subtitle = q3 ? (isUrdu ? (q3.subtitle_ur || "") : (q3.subtitle_en || "")) : t.step3Subtitle;
+  const q3Placeholder = q3 ? (isUrdu ? (q3.placeholder_ur || t.namePlaceholder) : (q3.placeholder_en || t.namePlaceholder)) : t.namePlaceholder;
+  const q3Error = q3 ? (isUrdu ? (q3.error_message_ur || t.nameError) : (q3.error_message_en || t.nameError)) : t.nameError;
+
+  const activeFamilyOptions = q1 && q1.options.length > 0
+    ? q1.options.map((opt) => ({
+        id: opt.option_key,
+        label: isUrdu ? opt.label_ur : opt.label_en,
+        subtitle: isUrdu ? (opt.subtitle_ur || "") : (opt.subtitle_en || ""),
+        icon: opt.icon || "/assets/bride.webp",
+      }))
+    : [
+        {
+          id: "bride",
+          label: t.sides.bride.label,
+          subtitle: t.sides.bride.subtitle,
+          icon: "/assets/bride.webp",
+        },
+        {
+          id: "groom",
+          label: t.sides.groom.label,
+          subtitle: t.sides.groom.subtitle,
+          icon: "/assets/groom.webp",
+        },
+        {
+          id: "both",
+          label: t.sides.both.label,
+          subtitle: t.sides.both.subtitle,
+          icon: "/assets/friends.webp",
+        },
+      ];
+
+  const activeAttendanceOptions = q2 && q2.options.length > 0
+    ? q2.options.map((opt) => ({
+        id: opt.option_key,
+        label: isUrdu ? opt.label_ur : opt.label_en,
+        subtitle: isUrdu ? (opt.subtitle_ur || "") : (opt.subtitle_en || ""),
+        icon: opt.icon || "/assets/dua.webp",
+      }))
+    : [
+        {
+          id: "yes",
+          label: t.attendance.yes.label,
+          subtitle: t.attendance.yes.subtitle,
+          icon: "/assets/dua.webp",
+        },
+        {
+          id: "no",
+          label: t.attendance.no.label,
+          subtitle: t.attendance.no.subtitle,
+          icon: "/assets/afar.webp",
+        },
+      ];
 
   // Load existing response if available and trigger confetti on open if already submitted
   useEffect(() => {
@@ -183,7 +218,7 @@ export default function RSVPModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!guestName.trim()) {
-      setNameError(t.nameError);
+      setNameError(q3Error);
       return;
     }
 
@@ -197,11 +232,27 @@ export default function RSVPModal({
       submittedAt: new Date().toISOString(),
     };
 
+    // Save to local storage for instant offline resilience
     try {
       localStorage.setItem("nikah_rsvp_response", JSON.stringify(payload));
     } catch {
       // Ignored if storage is blocked
     }
+
+    // Submit to PostgreSQL backend in background
+    submitRSVPToBackend({
+      guest_name: guestName.trim(),
+      family_side: familySide,
+      attending,
+      answers: {
+        familySide,
+        attending,
+        guestName: guestName.trim(),
+        submittedAt: payload.submittedAt,
+      },
+    }).catch((err) => {
+      console.warn("Could not reach backend, stored locally:", err);
+    });
 
     setIsSubmitted(true);
     setConfettiTrigger((prev) => prev + 1);
@@ -211,50 +262,6 @@ export default function RSVPModal({
   const handleReset = () => {
     setStep(1);
     setIsSubmitted(false);
-  };
-
-  // WhatsApp share message (bilingual)
-  const generateWhatsAppUrl = () => {
-    const sideText =
-      familySide === "bride"
-        ? isUrdu
-          ? "دلہن کی جانب سے (شیخ فیملی)"
-          : "Bride's Side (Shaikh Family)"
-        : familySide === "groom"
-        ? isUrdu
-          ? "دولہا کی جانب سے (بیگ فیملی)"
-          : "Groom's Side (Beg Family)"
-        : isUrdu
-        ? "مشترکہ / مخلص احباب"
-        : "Both / Dear Friends";
-
-    const statusText =
-      attending === "yes"
-        ? isUrdu
-          ? "ان شاء اللہ، باخوشی شرکت کریں گے"
-          : "Insha'Allah, Joyfully Attending"
-        : isUrdu
-        ? "دور سے دلی دعائیں"
-        : "Sending warm wishes & Duas from afar";
-
-    const text = isUrdu
-      ? `السلام علیکم ورحمۃ اللہ وبرکاتہ! عقدِ مسنون اقراء اور اشعر کی تقریب کے لیے شرکت کی اطلاع:\n\n*مہمان کا نام:* ${guestName}\n*فریق:* ${sideText}\n*شرکت:* ${statusText}\n\nدعوت کے لیے بہت بہت شکریہ!`
-      : `Assalamu Alaikum! Here is my RSVP for the Nikah of Iqra & Ashar:\n\n*Guest Name:* ${guestName}\n*Side:* ${sideText}\n*Status:* ${statusText}\n\nLooking forward to the blessed occasion!`;
-
-    const targetPhone =
-      whatsappNumber ||
-      process.env.WHATSAPP_NUMBER ||
-      process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ||
-      invitationConfig.rsvp.whatsappNumber ||
-      "";
-    let cleanPhone = targetPhone.replace(/\D/g, "");
-    if (cleanPhone.length === 10) {
-      cleanPhone = `91${cleanPhone}`;
-    }
-
-    return cleanPhone
-      ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`
-      : `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
   };
 
   if (!mounted) return null;
@@ -394,14 +401,14 @@ export default function RSVPModal({
                           isUrdu ? "font-urdu text-[11px] sm:text-[12px] leading-tight" : "font-sans text-[10px] tracking-[0.32em] uppercase font-semibold"
                         } text-[#8c6f3d] mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]`}
                       >
-                        {t.step1Eyebrow}
+                        {q1Eyebrow}
                       </span>
                       <h3
                         className={`${
                           isUrdu ? "font-urdu text-[clamp(1.2rem,4vw,1.55rem)] leading-loose" : "font-serif text-[clamp(1.45rem,4.8vw,1.8rem)] font-normal tracking-wide leading-snug"
                         } text-[#231510] letterpress-text`}
                       >
-                        {t.step1Title}
+                        {q1Title}
                       </h3>
 
                       <DecorativeDivider variant="diamond" className="my-2.5 origin-center" />
@@ -415,7 +422,7 @@ export default function RSVPModal({
                       </p>
 
                       <div className="w-full space-y-2.5">
-                        {familyOptions.map((opt) => {
+                        {activeFamilyOptions.map((opt) => {
                           const isSelected = familySide === opt.id;
                           return (
                             <button
@@ -516,14 +523,14 @@ export default function RSVPModal({
                           isUrdu ? "font-urdu text-[11px] sm:text-[12px] leading-tight" : "font-sans text-[10px] tracking-[0.32em] uppercase font-semibold"
                         } text-[#8c6f3d] mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]`}
                       >
-                        {t.step2Eyebrow}
+                        {q2Eyebrow}
                       </span>
                       <h3
                         className={`${
                           isUrdu ? "font-urdu text-[clamp(1.2rem,4vw,1.55rem)] leading-loose" : "font-serif text-[clamp(1.45rem,4.8vw,1.8rem)] font-normal tracking-wide leading-snug"
                         } text-[#231510] letterpress-text`}
                       >
-                        {t.step2Title}
+                        {q2Title}
                       </h3>
 
                       <DecorativeDivider variant="diamond" className="my-2.5 origin-center" />
@@ -537,7 +544,7 @@ export default function RSVPModal({
                       </p>
 
                       <div className="w-full space-y-2.5">
-                        {attendanceOptions.map((opt) => {
+                        {activeAttendanceOptions.map((opt) => {
                           const isSelected = attending === opt.id;
                           return (
                             <button
@@ -638,14 +645,14 @@ export default function RSVPModal({
                           isUrdu ? "font-urdu text-[11px] sm:text-[12px] leading-tight" : "font-sans text-[10px] tracking-[0.32em] uppercase font-semibold"
                         } text-[#8c6f3d] mb-1 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.85)]`}
                       >
-                        {t.step3Eyebrow}
+                        {q3Eyebrow}
                       </span>
                       <h3
                         className={`${
                           isUrdu ? "font-urdu text-[clamp(1.2rem,4vw,1.55rem)] leading-loose" : "font-serif text-[clamp(1.45rem,4.8vw,1.8rem)] font-normal tracking-wide letterpress-text leading-snug"
                         } text-[#231510] letterpress-text`}
                       >
-                        {t.step3Title}
+                        {q3Title}
                       </h3>
 
                       <DecorativeDivider variant="diamond" className="my-2.5 origin-center" />
@@ -655,7 +662,7 @@ export default function RSVPModal({
                           isUrdu ? "font-urdu text-[11px] sm:text-[11.5px] leading-relaxed text-[#6b625d]" : "font-serif italic text-xs text-[#5c443b]"
                         } mb-5 paper-ink-text`}
                       >
-                        {t.step3Subtitle}
+                        {q3Subtitle}
                       </p>
 
                       <div className="w-full text-center mb-6">
@@ -681,7 +688,7 @@ export default function RSVPModal({
                           onKeyDown={(e) => {
                             e.stopPropagation();
                           }}
-                          placeholder={t.namePlaceholder}
+                          placeholder={q3Placeholder}
                           className={`w-full px-5 py-3.5 text-base sm:text-lg ${
                             isUrdu ? "font-urdu" : "font-serif"
                           } text-[#231510] placeholder:text-[#8c6f3d]/45 placeholder:font-serif placeholder:italic rounded-2xl bg-[#2a1d17]/[0.025] hover:bg-[#2a1d17]/[0.045] focus:bg-white/95 border-[1.5px] border-[#b59560]/45 focus:border-[#b59560] focus:ring-3 focus:ring-[#b59560]/20 shadow-[inset_0_2px_4px_rgba(42,29,23,0.08),0_1px_1.5px_rgba(255,255,255,0.9)] transition-all outline-none text-center`}
@@ -777,45 +784,49 @@ export default function RSVPModal({
                     <strong className="font-semibold text-[#231510]">{guestName}</strong>!
                   </p>
 
-                  {/* Actions: Share via WhatsApp or Close */}
-                  <div className="w-full space-y-2.5">
-                    <a
-                      href={generateWhatsAppUrl()}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`group relative inline-flex items-center justify-center gap-2.5 w-full py-3 px-6 rounded-full text-[11px] sm:text-xs ${
-                        isUrdu ? "font-urdu text-[11.5px] sm:text-[12.5px] leading-tight tracking-normal" : "font-sans tracking-[0.18em] uppercase font-semibold"
-                      } text-[#faf8f5] bg-[#1a6b3e] hover:bg-[#145631] border border-[#2db66f]/40 shadow-[0_2px_8px_rgba(26,107,62,0.25)] transition-all active:scale-[0.98]`}
+                  {/* Actions: Return to Invitation or Update */}
+                  <div className="w-full space-y-3">
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className={`group relative inline-flex items-center justify-center gap-2.5 w-full py-3.5 px-6 rounded-full text-xs sm:text-[13px] ${
+                        isUrdu
+                          ? "font-urdu text-[13.5px] sm:text-[14.5px] leading-tight font-bold"
+                          : "font-sans tracking-[0.2em] uppercase font-bold"
+                      } text-[#1a0f08] bg-gradient-to-r from-[#9c793f] via-[#c9a665] to-[#9c793f] border-[1.5px] border-[#fae8c8] ring-1 ring-[#8c6f3d]/50 shadow-[0_4px_16px_rgba(156,121,63,0.35)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer`}
                     >
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-[3px] rounded-full border border-[#fef3db]/60 pointer-events-none"
+                      />
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
+                        width="14"
+                        height="14"
                         viewBox="0 0 24 24"
-                        fill="currentColor"
-                        className="w-5 h-5 sm:w-[21px] sm:h-[21px] shrink-0 text-[#faf8f5] drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="text-[#20130b]"
                       >
-                        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19.01L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67ZM8.53 7.33C8.37 7.33 8.1 7.39 7.87 7.64C7.65 7.89 7 8.5 7 9.71C7 10.93 7.89 12.1 8.01 12.27C8.14 12.44 9.76 14.94 12.24 16.01C12.83 16.27 13.28 16.42 13.64 16.53C14.23 16.72 14.77 16.69 15.2 16.63C15.68 16.56 16.67 16.03 16.88 15.45C17.09 14.87 17.09 14.38 17.03 14.27C16.97 14.17 16.81 14.11 16.56 13.99C16.31 13.86 15.09 13.26 14.86 13.18C14.63 13.1 14.47 13.06 14.31 13.3C14.15 13.55 13.67 14.11 13.53 14.27C13.38 14.44 13.24 14.46 12.99 14.34C12.74 14.21 11.94 13.95 10.99 13.11C10.25 12.45 9.75 11.64 9.61 11.39C9.46 11.14 9.59 11.01 9.72 10.88C9.83 10.77 9.97 10.59 10.1 10.45C10.22 10.3 10.26 10.18 10.34 10.01C10.42 9.85 10.38 9.71 10.32 9.58C10.26 9.46 9.76 8.24 9.55 7.74C9.35 7.26 9.14 7.33 8.99 7.32C8.84 7.31 8.68 7.33 8.53 7.33Z" />
+                        <polyline points="20 6 9 17 4 12" />
                       </svg>
-                      {isUrdu ? "واٹس ایپ پر میزبان کو ارسال کریں" : "Send to Hosts via WhatsApp"}
-                    </a>
+                      <span className="relative z-10 drop-shadow-[0_0.5px_0.5px_rgba(255,255,255,0.4)]">
+                        {isUrdu ? "دعوت نامہ دیکھیں" : "Back to Invitation"}
+                      </span>
+                    </button>
 
-                    <div className="flex gap-2 w-full pt-1">
+                    <div className="flex justify-center w-full pt-0.5">
                       <button
                         type="button"
                         onClick={handleReset}
-                        className={`flex-1 py-2.5 px-3 rounded-full ${
-                          isUrdu ? "font-urdu text-[11px] leading-tight" : "text-[10.5px] font-sans tracking-wider uppercase font-medium"
-                        } text-[#755f56] hover:text-[#231510] bg-[#2a1d17]/[0.035] hover:bg-[#2a1d17]/[0.07] border border-[#b59560]/35 transition-colors`}
+                        className={`py-2 px-5 rounded-full ${
+                          isUrdu ? "font-urdu text-[11px] leading-tight" : "text-[11px] font-sans tracking-wider uppercase font-medium"
+                        } text-[#755f56] hover:text-[#231510] bg-[#2a1d17]/[0.035] hover:bg-[#2a1d17]/[0.07] border border-[#b59560]/35 transition-colors cursor-pointer`}
                       >
                         {t.changeResponse}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={onClose}
-                        className={`flex-1 py-2.5 px-3 rounded-full ${
-                          isUrdu ? "font-urdu text-[11px] leading-tight font-medium" : "text-[10.5px] font-sans tracking-wider uppercase font-semibold"
-                        } text-[#231510] hover:text-black bg-[#2a1d17]/[0.06] hover:bg-[#2a1d17]/[0.1] border border-[#b59560]/50 transition-colors shadow-2xs`}
-                      >
-                        {isUrdu ? "مکمل" : "Done"}
                       </button>
                     </div>
                   </div>

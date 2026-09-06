@@ -2,17 +2,19 @@
 const nextConfig = {
   reactStrictMode: true,
   transpilePackages: ["motion"],
-  env: {
-    MAPBOX_TOKEN: process.env.MAPBOX_TOKEN,
-    MAPBOX_STYLE: process.env.MAPBOX_STYLE,
-    WHATSAPP_NUMBER: process.env.WHATSAPP_NUMBER,
-  },
   images: {
     qualities: [75, 90],
-    remotePatterns: [
-      // Mapbox custom map tiles (Static Images API)
-      { protocol: "https", hostname: "api.mapbox.com" },
-    ],
+  },
+  async rewrites() {
+    // Server-side rewrite to the backend service.
+    // Client never sees or requires any backend URLs or secrets.
+    const backendUrl = process.env.BACKEND_URL || "http://localhost:5000";
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${backendUrl}/api/:path*`,
+      },
+    ];
   },
 };
 

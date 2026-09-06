@@ -69,7 +69,6 @@ export interface InvitationConfig {
     enabled: boolean;
     deadline: string;
     rsvpUrl: string;
-    whatsappNumber?: string;
     contactPhone?: string;
     contactEmail?: string;
   };
@@ -223,8 +222,6 @@ export const invitationConfig: InvitationConfig = {
     enabled: true,
     deadline: "November 09, 2026",
     rsvpUrl: "https://forms.gle/sample-wedding-rsvp",
-    whatsappNumber: process.env.WHATSAPP_NUMBER || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
-    contactPhone: process.env.WHATSAPP_NUMBER || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
     contactEmail: "celebrate@iqra-ashar.wedding",
   },
 

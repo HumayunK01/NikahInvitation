@@ -23,11 +23,7 @@ import Lenis from "lenis";
 
 const TOTAL_SLIDES = 7;
 
-interface InvitationShellProps {
-  whatsappNumber?: string;
-}
-
-export default function InvitationShell({ whatsappNumber }: InvitationShellProps = {}) {
+export default function InvitationShell() {
   const [isPreloaderActive, setIsPreloaderActive] = useState(true);
   const [language, setLanguage] = useState<SupportedLanguage>("en");
   const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false);
@@ -783,7 +779,6 @@ export default function InvitationShell({ whatsappNumber }: InvitationShellProps
               <div className="relative z-10 w-full h-full flex flex-col justify-center items-center px-4 sm:px-6">
                 <RSVPSection
                   isActive={targetSlide >= 5 || activeSlide >= 5}
-                  whatsappNumber={whatsappNumber}
                   onModalToggle={setIsRSVPModalOpen}
                 />
               </div>

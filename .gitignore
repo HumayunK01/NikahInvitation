@@ -1,5 +1,5 @@
 # Dependencies
-/node_modules
+node_modules/
 /.pnpm
 /.yarn
 
@@ -7,8 +7,10 @@
 /.next/
 /out/
 
-# Production build
-/build
+# Production builds
+/build/
+dist/
+/dist/
 
 # Misc
 .DS_Store
@@ -21,9 +23,11 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# Local environment files
-.env*.local
+# Environment files and secrets (Never commit secrets!)
 .env
+.env*
+!.env.example
+!backend/.env.example
 
 # Vercel
 .vercel

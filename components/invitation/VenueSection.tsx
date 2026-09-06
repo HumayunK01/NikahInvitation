@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import Image from "next/image";
 import { invitationConfig } from "@/lib/invitation-config";
 import DecorativeDivider from "@/components/ui/DecorativeDivider";
@@ -54,16 +54,25 @@ export default function VenueSection({
   );
   const mapEmbedUrl = `https://maps.google.com/maps?q=${mapQuery}&output=embed`;
 
-  // Custom Mapbox static map (styled to blend with the stationery).
-  // Requires a token in MAPBOX_TOKEN; otherwise the
-  // Google Maps embed above is used as a graceful fallback.
-  const mapboxToken = process.env.MAPBOX_TOKEN;
-  const mapboxStyle = process.env.MAPBOX_STYLE || "mapbox/dark-v11";
-  const mapbox = venue.mapbox;
-  const mapboxImageUrl =
-    mapboxToken && mapbox
-      ? `https://api.mapbox.com/styles/v1/${mapboxStyle}/static/pin-l+8C6F3D(${mapbox.coordinates.lng},${mapbox.coordinates.lat})/${mapbox.coordinates.lng},${mapbox.coordinates.lat},${mapbox.zoom},0,0/720x360@2x?access_token=${mapboxToken}&attribution=false&logo=false`
-      : null;
+  // Server-proxied Mapbox map (styled to blend with the stationery).
+  // The Mapbox token is kept strictly on the backend server.
+  // If the server map is unavailable, the Google Maps embed is used as fallback.
+  const [mapAvailable, setMapAvailable] = useState<boolean>(true);
+
+  useEffect(() => {
+    fetch("/api/map/status")
+      .then((res) => (res.ok ? res.json() : { enabled: false }))
+      .then((data) => {
+        if (data && typeof data.enabled === "boolean") {
+          setMapAvailable(data.enabled);
+        }
+      })
+      .catch(() => {
+        setMapAvailable(false);
+      });
+  }, []);
+
+  const mapboxImageUrl = mapAvailable ? "/api/map" : null;
 
   return (
     <div
@@ -132,6 +141,7 @@ export default function VenueSection({
               width={720}
               height={360}
               quality={90}
+              onError={() => setMapAvailable(false)}
               className="map-paper w-full h-[150px] sm:h-[170px] object-cover rounded-xl block"
             />
           </a>

@@ -11,14 +11,12 @@ import { haptics } from "@/lib/haptics";
 
 interface RSVPSectionProps {
   isActive?: boolean;
-  whatsappNumber?: string;
   onModalToggle?: (isOpen: boolean) => void;
 }
 
 export default function RSVPSection({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   isActive = true,
-  whatsappNumber,
   onModalToggle,
 }: RSVPSectionProps) {
   const { language } = useLanguage();
@@ -200,7 +198,6 @@ export default function RSVPSection({
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSuccess={() => loadSavedResponse()}
-        whatsappNumber={whatsappNumber}
       />
     </>
   );
