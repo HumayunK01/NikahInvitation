@@ -38,11 +38,11 @@ const notoNastaliqUrdu = Noto_Nastaliq_Urdu({
   display: "swap",
 });
 
-const siteUrl = "https://iqraasharnikah.vercel.app";
+const siteUrl = "https://iqranikahinvitation.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Iqra & Ashar Nikah Invitation",
+  title: "Iqra's Nikah Invitation",
   description: "You're invited to celebrate with us on November 09, 2026 • Mumbra, Maharashtra",
   icons: {
     icon: [
@@ -56,33 +56,16 @@ export const metadata: Metadata = {
   },
   manifest: "/site.webmanifest",
   openGraph: {
-    title: "Iqra & Ashar Nikah Invitation",
+    title: "Iqra's Nikah Invitation",
     description: "You're invited to celebrate with us on November 09, 2026 • Mumbra, Maharashtra",
     url: siteUrl,
-    siteName: "Iqra & Ashar Nikah Invitation",
+    siteName: "Iqra's Nikah Invitation",
     type: "website",
-    images: [
-      {
-        url: "/assets/og-image.jpg",
-        width: 1200,
-        height: 630,
-        type: "image/jpeg",
-        alt: "Iqra & Ashar Nikah Invitation",
-      },
-      {
-        url: "/assets/og-square.jpg",
-        width: 800,
-        height: 800,
-        type: "image/jpeg",
-        alt: "Iqra & Ashar Nikah Invitation",
-      },
-    ],
   },
   twitter: {
-    card: "summary_large_image",
-    title: "Iqra & Ashar Nikah Invitation",
+    card: "summary",
+    title: "Iqra's Nikah Invitation",
     description: "You're invited to celebrate with us on November 09, 2026 • Mumbra, Maharashtra",
-    images: ["/assets/og-image.jpg"],
   },
 };
 
