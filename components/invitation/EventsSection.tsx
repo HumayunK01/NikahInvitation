@@ -92,7 +92,7 @@ export default function EventsSection({
       </div>
 
       {/* 3. Active Tab Content - Symmetrically centered card with balanced dimensions */}
-      <div className="relative w-full max-w-[340px] sm:max-w-[390px] mx-auto min-h-[205px] sm:min-h-[215px] rounded-2xl border border-[#b59560]/35 bg-[#2a1d17]/[0.025] shadow-[inset_0_1.5px_3px_rgba(42,29,23,0.1),inset_0_-1px_1.5px_rgba(255,255,255,0.75),0_1px_1.5px_rgba(255,255,255,0.85)] flex flex-col items-center justify-center text-center mt-2 px-5 py-6 sm:px-6 sm:py-7 overflow-hidden">
+      <div className="relative w-full max-w-[340px] sm:max-w-[390px] mx-auto min-h-[250px] sm:min-h-[268px] rounded-2xl border border-[#b59560]/35 bg-[#2a1d17]/[0.025] shadow-[inset_0_1.5px_3px_rgba(42,29,23,0.1),inset_0_-1px_1.5px_rgba(255,255,255,0.75),0_1px_1.5px_rgba(255,255,255,0.85)] flex flex-col items-center justify-center text-center mt-2 px-4 py-4 sm:px-5 sm:py-5 overflow-hidden">
         {/* Inner concentric deboss hairline frame */}
         <span
           aria-hidden="true"
@@ -137,7 +137,7 @@ export default function EventsSection({
                 {t.ceremonySubtitle}
               </p>
 
-              <div className="w-12 h-px bg-[#b59560]/35 mx-auto my-3.5" />
+              <div className="w-12 h-px bg-[#b59560]/35 mx-auto my-3" />
 
               <span
                 className={`${
@@ -148,6 +148,61 @@ export default function EventsSection({
               >
                 {t.dateString}
               </span>
+
+              {/* Prominent High-Contrast Ceremony & Reception Timing Plaque */}
+              <div className="mt-2.5 w-full max-w-[310px] sm:max-w-[340px] rounded-xl bg-gradient-to-b from-[#2b1c14] via-[#21140e] to-[#170d08] p-[1.2px] shadow-[0_5px_16px_rgba(26,17,13,0.3),0_0_12px_rgba(197,160,89,0.22)]">
+                <div className="relative rounded-[10px] border border-[#d4af6a]/50 bg-gradient-to-b from-[#2a1d16] via-[#1f140f] to-[#150b07] px-3.5 py-2 sm:py-2.5 flex flex-col items-center justify-center text-center overflow-hidden">
+                  {/* Subtle top gold highlight */}
+                  <div className="absolute top-0 inset-x-6 h-px bg-gradient-to-r from-transparent via-[#ffd987] to-transparent pointer-events-none" />
+
+                  {/* Eyebrow with Clock Icon */}
+                  <div className="flex items-center justify-center gap-1.5 mb-0.5">
+                    <svg
+                      width="11"
+                      height="11"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#dfca9b"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="shrink-0 text-[#dfca9b]"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                    <span
+                      className={`${
+                        isUrdu ? "font-urdu text-[10px] leading-tight" : "font-sans text-[8px] sm:text-[8.5px] tracking-[0.26em] uppercase font-bold"
+                      } text-[#dfca9b] drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]`}
+                    >
+                      {t.timingEyebrow}
+                    </span>
+                  </div>
+
+                  {/* Nikah Time */}
+                  <div
+                    className={`${
+                      isUrdu
+                        ? "font-urdu text-[14px] sm:text-[15.5px] leading-relaxed font-bold text-[#fffdfa]"
+                        : "font-serif text-[14px] sm:text-[15.5px] font-semibold tracking-wide text-[#fffdfa] leading-tight"
+                    } drop-shadow-[0_1px_1.5px_rgba(0,0,0,0.9)]`}
+                  >
+                    {t.timingNikah}
+                  </div>
+
+                  {/* Followed by Reception */}
+                  <div
+                    className={`${
+                      isUrdu
+                        ? "font-urdu text-[12px] sm:text-[13px] leading-tight text-[#e8d5a8] mt-0.5"
+                        : "font-serif italic text-[12px] sm:text-[13px] tracking-wide text-[#e8d5a8] mt-0.5 leading-snug"
+                    } drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]`}
+                  >
+                    {t.timingReception}
+                  </div>
+                </div>
+              </div>
             </motion.div>
           ) : (
             <motion.div

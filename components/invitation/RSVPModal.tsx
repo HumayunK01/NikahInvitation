@@ -742,7 +742,7 @@ export default function RSVPModal({
                   className="w-full flex flex-col items-center py-2"
                 >
                   {/* Decorative crescent/star gold seal */}
-                  <div className="w-13 h-13 rounded-full bg-[#2a1d17]/[0.035] border-[1.5px] border-[#b59560] flex items-center justify-center mb-3 text-[#9c7c44] shadow-[0_0_12px_rgba(181,149,96,0.2),inset_0_1px_2px_rgba(42,29,23,0.1)]">
+                  <div className="w-12 h-12 rounded-full bg-[#2a1d17]/[0.035] border-[1.5px] border-[#b59560] flex items-center justify-center mb-3 text-[#9c7c44] shadow-[0_0_12px_rgba(181,149,96,0.2),inset_0_1px_2px_rgba(42,29,23,0.1)]">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       width="24"

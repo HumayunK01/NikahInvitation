@@ -105,12 +105,12 @@ export const invitationConfig: InvitationConfig = {
   },
 
   weddingDate: {
-    iso: "2026-11-09T17:00:00",
+    iso: "2026-11-09T18:00:00",
     dayName: "Monday",
     day: "09",
     month: "November",
     year: "2026",
-    displayTime: "Five o'clock in the evening",
+    displayTime: "Nikah following Namaz-e-Maghrib, followed by the Reception",
   },
 
   hero: {
@@ -161,7 +161,7 @@ export const invitationConfig: InvitationConfig = {
       title: "Nikah Ceremony",
       subtitle: "In the presence of family and loved ones",
       date: "Monday, November 09, 2026",
-      time: "5:00 PM Sharp",
+      time: "Following Namaz-e-Maghrib, followed by the Reception",
       venue: "Diamond Banquet Hall",
       address: "Khadi Machine Rd, Tetavli, Kausa, Mumbra, Thane, Maharashtra 400612",
       mapsUrl:

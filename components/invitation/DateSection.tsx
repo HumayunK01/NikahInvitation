@@ -20,9 +20,9 @@ export default function DateSection({
   const { weddingDate } = invitationConfig;
   const t = translations[language].date;
 
-  // Google Calendar "Add to Calendar" link
-  const startTime = "20261109T170000Z";
-  const endTime = "20261109T230000Z";
+  // Google Calendar "Add to Calendar" link (Maghrib in IST ~ 18:00 = 12:30 UTC)
+  const startTime = "20261109T123000Z";
+  const endTime = "20261109T183000Z";
   const calendarTitle = encodeURIComponent(
     `Nikah of ${invitationConfig.couple.bride} & ${invitationConfig.couple.groom}`
   );
@@ -30,7 +30,7 @@ export default function DateSection({
     `${invitationConfig.venue.name}, ${invitationConfig.venue.address}, ${invitationConfig.venue.cityState}`
   );
   const calendarDetails = encodeURIComponent(
-    `With the grace and blessings of Allah (SWT), join us in celebrating the sacred Nikah of ${invitationConfig.couple.bride} and ${invitationConfig.couple.groom}.\n\nMay Allah unite their hearts in faith, love, and mercy, and bless their journey together.\n\nVenue: ${invitationConfig.venue.name}, ${invitationConfig.venue.cityState}`
+    `With the grace and blessings of Allah (SWT), join us in celebrating the sacred Nikah of ${invitationConfig.couple.bride} and ${invitationConfig.couple.groom}.\n\nTiming: Nikah following Namaz-e-Maghrib, followed by the Reception.\n\nVenue: ${invitationConfig.venue.name}, ${invitationConfig.venue.cityState}`
   );
   const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${calendarTitle}&dates=${startTime}/${endTime}&details=${calendarDetails}&location=${calendarLocation}`;
 
@@ -115,8 +115,73 @@ export default function DateSection({
           </span>
         </div>
 
+        {/* 3.5 Prominent Luxury Ceremony & Reception Timing Plaque */}
+        <div className="relative mt-3 sm:mt-3.5 mb-1.5 w-full max-w-[340px] sm:max-w-[375px] rounded-2xl bg-gradient-to-b from-[#2b1c14] via-[#21140e] to-[#170d08] p-[1.5px] shadow-[0_8px_24px_-4px_rgba(26,17,13,0.32),0_2px_10px_rgba(197,160,89,0.25)]">
+          {/* Concentric inner container */}
+          <div className="relative rounded-[14.5px] border border-[#d4af6a]/55 bg-gradient-to-b from-[#2a1d16] via-[#1f140f] to-[#150b07] px-4 py-3 sm:py-3.5 flex flex-col items-center justify-center text-center overflow-hidden">
+            {/* Ambient gold glow highlight on top edge */}
+            <div className="absolute top-0 inset-x-8 h-px bg-gradient-to-r from-transparent via-[#ffd987] to-transparent pointer-events-none" />
+
+            {/* Eyebrow with Ornate Clock/Star Icon */}
+            <div className="flex items-center justify-center gap-1.5 mb-1">
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#dfca9b"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="shrink-0 text-[#dfca9b] drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span
+                className={`${
+                  isUrdu
+                    ? "font-urdu text-[11px] leading-tight"
+                    : "font-sans text-[9px] sm:text-[9.5px] tracking-[0.28em] uppercase font-bold"
+                } text-[#dfca9b] drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]`}
+              >
+                {t.timingEyebrow}
+              </span>
+            </div>
+
+            {/* Primary Timing: Nikah following Namaz-e-Maghrib */}
+            <div
+              className={`${
+                isUrdu
+                  ? "font-urdu text-[15px] sm:text-[17px] leading-[1.8] font-bold text-[#fffdfa]"
+                  : "font-serif text-[15px] sm:text-[16.5px] font-semibold tracking-wide text-[#fffdfa] leading-tight"
+              } drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]`}
+            >
+              {t.timingNikah}
+            </div>
+
+            {/* Delicate gold divider */}
+            <div className="flex items-center justify-center gap-2 my-1.5 w-24">
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#d4af6a]/60" />
+              <span className="w-1 h-1 rounded-full bg-[#d4af6a]" />
+              <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#d4af6a]/60" />
+            </div>
+
+            {/* Secondary Timing: Followed by the Reception */}
+            <div
+              className={`${
+                isUrdu
+                  ? "font-urdu text-[13px] sm:text-[14.5px] leading-relaxed text-[#e8d5a8]"
+                  : "font-serif italic text-[13px] sm:text-[14.5px] tracking-wide text-[#e8d5a8] leading-snug"
+              } drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]`}
+            >
+              {t.timingReception}
+            </div>
+          </div>
+        </div>
+
         {/* 4. Luxury Elevated "Add to Calendar" Button */}
-        <div className="mt-7 mb-6 sm:mt-9 sm:mb-8 flex justify-center w-full">
+        <div className="mt-4 mb-4 sm:mt-5 sm:mb-5 flex justify-center w-full">
           <a
             href={gcalUrl}
             target="_blank"
