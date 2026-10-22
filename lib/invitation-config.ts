@@ -97,8 +97,8 @@ export const invitationConfig: InvitationConfig = {
   couple: {
     bride: "Iqra Shaikh",
     brideParents: "D/o. Late Mr. Asad Shaikh",
-    groom: "Ashar Mirza Beg",
-    groomParents: "Son of Mr. Mirza Abdullah Beg",
+    groom: "Ashar Khan",
+    groomParents: "Son of Mr. Tariq Khan",
     monogram: "I & A",
     shortStory:
       "Two paths converged on a beautiful journey of shared dreams, boundless laughter, and a love blessed by our families. With full hearts, we step forward together into our forever.",
@@ -132,7 +132,7 @@ export const invitationConfig: InvitationConfig = {
     invitationNote:
       "invite you to share in the joy and blessings of the Nikah of their beloved daughter",
     brideName: "Shaikh Iqra",
-    groomName: "Mirza Ashhar Beg",
+    groomName: "Ashar Khan",
     closingBlessing:
       "May Allah unite their hearts in faith, love and mercy, and bless their journey together.",
   },

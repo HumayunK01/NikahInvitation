@@ -6,8 +6,8 @@ export const translations = {
     hero: {
       bride: "Iqra Shaikh",
       brideParents: "D/o. Late Mr. Asad Shaikh",
-      groom: "Ashar Mirza Beg",
-      groomParents: "Son of Mr. Mirza Abdullah Beg",
+      groom: "Ashar Khan",
+      groomParents: "Son of Mr. Tariq Khan",
       ampersand: "&",
     },
     formalInvitation: {
@@ -23,7 +23,7 @@ export const translations = {
       invitationNote:
         "invite you to share in the joy and blessings of the Nikah of their beloved daughter",
       brideName: "Shaikh Iqra",
-      groomName: "Mirza Ashhar Beg",
+      groomName: "Ashar Khan",
       closingBlessing:
         "May Allah unite their hearts in faith, love and mercy, and bless their journey together.",
     },
@@ -81,7 +81,7 @@ export const translations = {
         step1Title: "Which side of the family are you celebrating with?",
         sides: {
           bride: { label: "Bride's Side", subtitle: "Shaikh Family" },
-          groom: { label: "Groom's Side", subtitle: "Beg Family" },
+          groom: { label: "Groom's Side", subtitle: "Khan Family" },
           both: { label: "Both / Dear Friends", subtitle: "Blessing both families" },
         },
         step2Eyebrow: "STEP 2 OF 3",
@@ -124,8 +124,8 @@ export const translations = {
     hero: {
       bride: "اقراء شیخ",
       brideParents: "بنت مرحوم جناب اسد شیخ",
-      groom: "اشہر مرزا بیگ",
-      groomParents: "ابنِ جناب مرزا عبداللہ بیگ",
+      groom: "اشہر خان",
+      groomParents: "ابنِ جناب طارق خان",
       ampersand: "اور",
     },
     formalInvitation: {
@@ -141,7 +141,7 @@ export const translations = {
       invitationNote:
         "آپ کو اپنی پیاری بیٹی کے بابرکت نکاح کی خوشی میں شرکت کی دعوت دیتے ہیں",
       brideName: "شیخ اقراء",
-      groomName: "مرزا اشعر بیگ",
+      groomName: "اشہر خان",
       closingBlessing:
         "اللہ تعالیٰ ان کے دلوں کو ایمان، محبت اور رحمت سے جوڑے رکھے اور ان کے اس سفر کو خوشیوں اور برکتوں سے بھر دے۔",
     },
@@ -199,7 +199,7 @@ export const translations = {
         step1Title: "آپ کس خاندان کی طرف سے اس خوشی میں شریک ہو رہے ہیں؟",
         sides: {
           bride: { label: "دلہن کی جانب سے", subtitle: "شیخ فیملی" },
-          groom: { label: "دولہا کی جانب سے", subtitle: "بیگ فیملی" },
+          groom: { label: "دولہا کی جانب سے", subtitle: "خان فیملی" },
           both: { label: "دونوں خاندان / عزیز دوست", subtitle: "دونوں خاندانوں کی خوشی میں شریک" },
         },
         step2Eyebrow: "مرحلہ ۲ از ۳",

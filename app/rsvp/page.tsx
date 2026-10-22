@@ -103,7 +103,7 @@ export default function RSVPPage() {
       `✅ Attending: ${stats.attending} (${stats.total > 0 ? Math.round((stats.attending / stats.total) * 100) : 0}%)\n` +
       `💌 Wishes from Afar: ${stats.notAttending}\n` +
       `👰 Bride's Side (Shaikh): ${stats.brideSide}\n` +
-      `🤵 Groom's Side (Beg): ${stats.groomSide}\n` +
+      `🤵 Groom's Side (Khan): ${stats.groomSide}\n` +
       `🤝 Both/Friends: ${stats.bothSides}\n` +
       `🔗 Live: https://iqraasharnikah.vercel.app/rsvp`;
 
@@ -253,7 +253,7 @@ export default function RSVPPage() {
               </span>
               <span className="text-[10px] text-[#d4af37]">({groomPct}%)</span>
             </div>
-            <div className="text-[10px] text-[#a8937b] mt-0.5">Beg Family</div>
+            <div className="text-[10px] text-[#a8937b] mt-0.5">Khan Family</div>
           </div>
         </section>
 
@@ -365,7 +365,7 @@ export default function RSVPPage() {
               <div>
                 <div className="flex justify-between text-xs mb-1">
                   <span className="text-[#fae8c8] flex items-center gap-1">
-                    <span>👑</span> Groom&apos;s Side (Beg)
+                    <span>👑</span> Groom&apos;s Side (Khan)
                   </span>
                   <span className="font-medium text-[#d4af37]">{stats?.groomSide || 0} ({groomPct}%)</span>
                 </div>

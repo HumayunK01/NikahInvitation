@@ -35,7 +35,7 @@ const FAMILY_SIDE_OPTIONS = [
   {
     id: "groom",
     label: "Groom's Side",
-    subtitle: "Beg Family",
+    subtitle: "Khan Family",
     icon: "/assets/groom.webp",
   },
   {
